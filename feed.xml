@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+ xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+ <channel>
+  <title>証券アナリスト 音声講義</title>
+  <link>https://zpt6tcsvmg-jpg.github.io/cma_feed/</link>
+  <language>ja</language>
+  <description>日本証券アナリスト協会の証券アナリスト試験（1次・2次）の範囲を、耳だけで理解できるように組み立てた音声講義。AIが台本を書き、音声合成で読み上げています。用語や式は協会の通信教育テキストで確認してください。</description>
+  <itunes:author>証券アナリスト 音声講義</itunes:author>
+  <itunes:image href="https://zpt6tcsvmg-jpg.github.io/cma_feed/cover.jpg"/>
+  <itunes:category text="Education"><itunes:category text="Courses"/></itunes:category>
+  <itunes:explicit>false</itunes:explicit>
+  <itunes:type>serial</itunes:type>
+  <itunes:block>Yes</itunes:block>
+  <lastBuildDate>Mon, 07 Dec 2026 20:35:09 +0900</lastBuildDate>
+
+ </channel>
+</rss>

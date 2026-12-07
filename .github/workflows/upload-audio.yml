@@ -1,0 +1,40 @@
+# Moves episode audio into GitHub Release files.
+# news_gen/cma/render/publish_cma.py pushes branches named upload/<name> that add <release-tag>/<id>.mp3
+# files on top of main. This workflow uploads each MP3 to that release (creating the release if needed,
+# replacing a file of the same name), then deletes the branch so the audio does not stay in the repo.
+name: Upload episode audio
+on:
+  push:
+    branches: ["upload/**"]
+permissions:
+  contents: write
+concurrency:
+  group: upload-audio
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Upload to releases
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(*/*.mp3)
+          [ ${#files[@]} -gt 0 ] || { echo "no */*.mp3 on this branch"; exit 1; }
+          for f in "${files[@]}"; do
+            tag="${f%%/*}"
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              gh release create "$tag" --target main --title "Audio ${tag#audio-}" \
+                --notes "Episode audio for the podcast feed. Managed by news_gen/cma/render/publish_cma.py."
+            fi
+            gh release upload "$tag" "$f" --clobber
+            echo "uploaded $f"
+          done
+      - name: Delete upload branch
+        run: git push origin --delete "${GITHUB_REF_NAME}"
