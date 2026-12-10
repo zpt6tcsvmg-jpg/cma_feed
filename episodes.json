@@ -2,10 +2,10 @@
  {
   "id": "L1-1H-03",
   "audio_url": "https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1H-03.mp3",
-  "size": 6675688,
-  "duration": 834,
+  "size": 6625324,
+  "duration": 828,
   "transcript": true,
-  "sha": "f4a98ef42215db92",
+  "sha": "974c3daa3b98f504",
   "voice": "ja-JP-Chirp3-HD-Schedar",
   "rate": 0.95,
   "settings": {
@@ -23,7 +23,7 @@
    "cue_sound_level_db": -27.0,
    "cue_sound_pad": 0.6,
    "question_sound_gap": 0.8,
-   "reading_rules": 3,
+   "reading_rules": 5,
    "bitrate": "64k",
    "channels": 1,
    "loudnorm": "I=-16"
