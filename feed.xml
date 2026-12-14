@@ -12,7 +12,7 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>serial</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Mon, 14 Dec 2026 11:54:17 +0900</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 12:38:10 +0900</lastBuildDate>
   <item>
    <title>【S08】1次オルタナティブ03 ヘッジファンド</title>
    <guid isPermaLink="false">cma-L1-1H-03</guid>
@@ -47,8 +47,8 @@
    <title>【S04】1次デリバティブ10 合成ポジションと配当</title>
    <guid isPermaLink="false">cma-L1-1D-10</guid>
    <pubDate>Sat, 03 Jan 2026 02:00:00 +0900</pubDate>
-   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1D-10.mp3" length="4954741" type="audio/mpeg"/>
-   <itunes:duration>00:10:19</itunes:duration>
+   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1D-10-2.mp3" length="4967906" type="audio/mpeg"/>
+   <itunes:duration>00:10:21</itunes:duration>
    <itunes:episodeType>full</itunes:episodeType>
    <itunes:season>4</itunes:season>
    <itunes:episode>51</itunes:episode>
@@ -75,7 +75,7 @@
    <title>【S04】1次デリバティブ09 プットコールパリティ</title>
    <guid isPermaLink="false">cma-L1-1D-09</guid>
    <pubDate>Sat, 03 Jan 2026 01:00:00 +0900</pubDate>
-   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1D-09.mp3" length="5626401" type="audio/mpeg"/>
+   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1D-09-2.mp3" length="5626610" type="audio/mpeg"/>
    <itunes:duration>00:11:43</itunes:duration>
    <itunes:episodeType>full</itunes:episodeType>
    <itunes:season>4</itunes:season>
