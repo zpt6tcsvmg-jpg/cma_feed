@@ -12,16 +12,16 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>serial</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Sat, 12 Dec 2026 11:03:57 +0900</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 11:54:17 +0900</lastBuildDate>
   <item>
    <title>【S08】1次オルタナティブ03 ヘッジファンド</title>
    <guid isPermaLink="false">cma-L1-1H-03</guid>
-   <pubDate>Sun, 04 Jan 2026 01:00:00 +0900</pubDate>
+   <pubDate>Sun, 04 Jan 2026 02:00:00 +0900</pubDate>
    <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1H-03-2.mp3" length="6625324" type="audio/mpeg"/>
    <itunes:duration>00:13:48</itunes:duration>
    <itunes:episodeType>full</itunes:episodeType>
    <itunes:season>8</itunes:season>
-   <itunes:episode>74</itunes:episode>
+   <itunes:episode>75</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
    <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1H-03/transcript.vtt" type="text/vtt"/>
    <description><![CDATA[<p>範囲：戦略の四系統とマーケット・ニュートラルのリスク、管理報酬と成功報酬の計算、ハイ・ウォーター・マークとハードル・レート、生存者バイアスなど成績の数字の落とし穴</p>
@@ -40,6 +40,64 @@
 <br>■ 考える問題<ul><li>最高値110億円、去年の末に95億円、今年120億円に回復</li><li>ハイ・ウォーター・マークあり：10億円の20%で2億円。なし：25億円の20%で5億円</li></ul>
 <br>■ 落とし穴<ul><li>報酬の前提（期首か期末か、管理報酬の前か後か）を必ず確かめる</li><li>ハイ・ウォーター・マークの基準は過去の最高値、ハードル・レートの基準は収益率</li><li>生存者バイアスやバックフィル・バイアスで成績は良く見えやすい</li></ul>
 <br>■ 参考<ul><li>【S01】1次投資理論14『ベータと市場モデル』</li><li>【S01】1次投資理論07『分散投資の効果』</li><li>【S08】1次オルタナティブ01『不動産投資』</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></content:encoded>
+  </item>
+  <item>
+   <title>【S04】1次デリバティブ10 合成ポジションと配当</title>
+   <guid isPermaLink="false">cma-L1-1D-10</guid>
+   <pubDate>Sat, 03 Jan 2026 02:00:00 +0900</pubDate>
+   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1D-10.mp3" length="4954741" type="audio/mpeg"/>
+   <itunes:duration>00:10:19</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:season>4</itunes:season>
+   <itunes:episode>51</itunes:episode>
+   <itunes:explicit>false</itunes:explicit>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1D-10/transcript.vtt" type="text/vtt"/>
+   <description><![CDATA[<p>範囲：パリティを使った合成ポジション（プット、コール、株、先渡し）、配当がある場合、アメリカン・タイプでは不等式になること</p>
+■ 設定<ul><li>前回と同じ例：株価3000、権利行使価格3000、満期まで1年、金利1%、コール150、プット約120</li></ul>
+<br>■ 式<ul><li>コールの価格 ＋ 権利行使価格の現在価値 ＝ 株価 ＋ プットの価格</li><li>配当があれば、株価の代わりに株価 － 配当の現在価値を使う</li></ul>
+<br>■ 例の答え<ul><li>合成プット：コール買い、割引債買い、株の空売り（約120）</li><li>合成コール：株買い、プット買い、権利行使価格の現在価値の借り入れ</li><li>合成株：コール買い、プット売り、割引債買い</li><li>コール買いとプット売り：先渡しの買いと同じ。今の値段は 3000 － 2970 で約30（ふつうの先渡しなら約束の値段は3030）</li><li>配当の現在価値50、コール150のまま：プットは 3120 － 2950 で約170</li></ul>
+<br>■ 落とし穴<ul><li>等式はヨーロピアン・タイプだけ。アメリカン・タイプでは不等式</li></ul>
+<br>■ 参考<ul><li>【S04】1次デリバティブ01『先渡しと先物』</li><li>【S04】1次デリバティブ02『先物の理論価格』</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></description>
+   <content:encoded><![CDATA[<p>範囲：パリティを使った合成ポジション（プット、コール、株、先渡し）、配当がある場合、アメリカン・タイプでは不等式になること</p>
+■ 設定<ul><li>前回と同じ例：株価3000、権利行使価格3000、満期まで1年、金利1%、コール150、プット約120</li></ul>
+<br>■ 式<ul><li>コールの価格 ＋ 権利行使価格の現在価値 ＝ 株価 ＋ プットの価格</li><li>配当があれば、株価の代わりに株価 － 配当の現在価値を使う</li></ul>
+<br>■ 例の答え<ul><li>合成プット：コール買い、割引債買い、株の空売り（約120）</li><li>合成コール：株買い、プット買い、権利行使価格の現在価値の借り入れ</li><li>合成株：コール買い、プット売り、割引債買い</li><li>コール買いとプット売り：先渡しの買いと同じ。今の値段は 3000 － 2970 で約30（ふつうの先渡しなら約束の値段は3030）</li><li>配当の現在価値50、コール150のまま：プットは 3120 － 2950 で約170</li></ul>
+<br>■ 落とし穴<ul><li>等式はヨーロピアン・タイプだけ。アメリカン・タイプでは不等式</li></ul>
+<br>■ 参考<ul><li>【S04】1次デリバティブ01『先渡しと先物』</li><li>【S04】1次デリバティブ02『先物の理論価格』</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></content:encoded>
+  </item>
+  <item>
+   <title>【S04】1次デリバティブ09 プットコールパリティ</title>
+   <guid isPermaLink="false">cma-L1-1D-09</guid>
+   <pubDate>Sat, 03 Jan 2026 01:00:00 +0900</pubDate>
+   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1D-09.mp3" length="5626401" type="audio/mpeg"/>
+   <itunes:duration>00:11:43</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:season>4</itunes:season>
+   <itunes:episode>50</itunes:episode>
+   <itunes:explicit>false</itunes:explicit>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1D-09/transcript.vtt" type="text/vtt"/>
+   <description><![CDATA[<p>範囲：二つのポートフォリオの比較からパリティを導く。アット・ザ・マネーでもコールとプットの値段が違う理由、裁定取引の組み方</p>
+■ 設定<ul><li>配当のない株のヨーロピアン・オプション</li><li>株価3000、権利行使価格3000、満期まで1年、金利1%、コール150</li></ul>
+<br>■ 式<ul><li>コールの価格 ＋ 権利行使価格の現在価値 ＝ 株価 ＋ プットの価格</li><li>コールの価格 － プットの価格 ＝ 株価 － 権利行使価格の現在価値</li></ul>
+<br>■ 例の答え<ul><li>権利行使価格の現在価値：3000 ÷ 1.01 で約2970</li><li>プット：150 ＋ 2970 － 3000 で約120（コールより約30安い）</li></ul>
+<br>■ 考える問題<ul><li>市場のプット130：プットを売り、株を空売り、コールと割引債を買う</li><li>3130 － 3120 で、約10が確実な利益</li></ul>
+<br>■ 落とし穴<ul><li>権利行使価格を割り引き忘れない（プットを150にしない）</li><li>割高なポートフォリオをまるごと売る（プットだけを売らない）</li></ul>
+<br>■ 参考<ul><li>【S04】1次デリバティブ02『先物の理論価格』</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></description>
+   <content:encoded><![CDATA[<p>範囲：二つのポートフォリオの比較からパリティを導く。アット・ザ・マネーでもコールとプットの値段が違う理由、裁定取引の組み方</p>
+■ 設定<ul><li>配当のない株のヨーロピアン・オプション</li><li>株価3000、権利行使価格3000、満期まで1年、金利1%、コール150</li></ul>
+<br>■ 式<ul><li>コールの価格 ＋ 権利行使価格の現在価値 ＝ 株価 ＋ プットの価格</li><li>コールの価格 － プットの価格 ＝ 株価 － 権利行使価格の現在価値</li></ul>
+<br>■ 例の答え<ul><li>権利行使価格の現在価値：3000 ÷ 1.01 で約2970</li><li>プット：150 ＋ 2970 － 3000 で約120（コールより約30安い）</li></ul>
+<br>■ 考える問題<ul><li>市場のプット130：プットを売り、株を空売り、コールと割引債を買う</li><li>3130 － 3120 で、約10が確実な利益</li></ul>
+<br>■ 落とし穴<ul><li>権利行使価格を割り引き忘れない（プットを150にしない）</li><li>割高なポートフォリオをまるごと売る（プットだけを売らない）</li></ul>
+<br>■ 参考<ul><li>【S04】1次デリバティブ02『先物の理論価格』</li></ul>
 <p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
 ]]></content:encoded>
   </item>
