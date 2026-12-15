@@ -12,7 +12,65 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>serial</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Tue, 15 Dec 2026 09:27:07 +0900</lastBuildDate>
+  <lastBuildDate>Wed, 16 Dec 2026 01:45:17 +0900</lastBuildDate>
+  <item>
+   <title>【S19】2次債券11 マートンモデルと富の移転</title>
+   <guid isPermaLink="false">cma-L2-1C-11</guid>
+   <pubDate>Thu, 08 Jan 2026 23:00:00 +0900</pubDate>
+   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L2-1C-11.mp3" length="5111684" type="audio/mpeg"/>
+   <itunes:duration>00:10:39</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:season>19</itunes:season>
+   <itunes:episode>192</itunes:episode>
+   <itunes:explicit>false</itunes:explicit>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L2-1C-11/transcript.vtt" type="text/vtt"/>
+   <description><![CDATA[<p>範囲：資産のリスク上昇による株主への価値の移転と利害の対立、レバレッジとスプレッド、株式と負債の評価の落とし穴</p>
+■ 設定<ul><li>L2-1C-10 の例題1の会社：資産の価値は今100億円、1年後に130億円か70億円</li><li>負債：1年後に額面80億円を返す割引債。無リスク金利1%</li><li>株式 約25.6億円、負債 約74.4億円、利回り 約7.5%、スプレッド 約6.5%</li></ul>
+<br>■ 式<ul><li>上がるリスク中立確率 ＝（101億円 － 下の値）÷（上の値 － 下の値）</li><li>負債 ＝ 資産 － 株式</li></ul>
+<br>■ 例の答え<ul><li>額面を90億円に増やす：負債 約79.5億円（約5.1億円の増加）</li><li>利回り 約7.5%→約13.2%、スプレッド 約6.5%→約12.2%</li></ul>
+<br>■ 考える問題<ul><li>1年後に140億円か60億円へ入れ替え：確率 約0.513、株式 約30.5億円、負債 約69.5億円</li><li>約4.9億円が債権者から株主へ移る</li></ul>
+<br>■ 落とし穴<ul><li>株式はプットではなくコール。資産のボラティリティが上がると株式の価値は上がる</li><li>株式と負債で確率と割引の扱いを混ぜない。試験ではどちらもリスク中立確率と無リスク金利で評価する（合計が資産の価値に一致）</li></ul>
+<br>■ 参考<ul><li>【S19】2次債券10『構造型モデルとマートンモデル』</li><li>【S04】1次デリバティブ08『オプション価格の決定要因』</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></description>
+   <content:encoded><![CDATA[<p>範囲：資産のリスク上昇による株主への価値の移転と利害の対立、レバレッジとスプレッド、株式と負債の評価の落とし穴</p>
+■ 設定<ul><li>L2-1C-10 の例題1の会社：資産の価値は今100億円、1年後に130億円か70億円</li><li>負債：1年後に額面80億円を返す割引債。無リスク金利1%</li><li>株式 約25.6億円、負債 約74.4億円、利回り 約7.5%、スプレッド 約6.5%</li></ul>
+<br>■ 式<ul><li>上がるリスク中立確率 ＝（101億円 － 下の値）÷（上の値 － 下の値）</li><li>負債 ＝ 資産 － 株式</li></ul>
+<br>■ 例の答え<ul><li>額面を90億円に増やす：負債 約79.5億円（約5.1億円の増加）</li><li>利回り 約7.5%→約13.2%、スプレッド 約6.5%→約12.2%</li></ul>
+<br>■ 考える問題<ul><li>1年後に140億円か60億円へ入れ替え：確率 約0.513、株式 約30.5億円、負債 約69.5億円</li><li>約4.9億円が債権者から株主へ移る</li></ul>
+<br>■ 落とし穴<ul><li>株式はプットではなくコール。資産のボラティリティが上がると株式の価値は上がる</li><li>株式と負債で確率と割引の扱いを混ぜない。試験ではどちらもリスク中立確率と無リスク金利で評価する（合計が資産の価値に一致）</li></ul>
+<br>■ 参考<ul><li>【S19】2次債券10『構造型モデルとマートンモデル』</li><li>【S04】1次デリバティブ08『オプション価格の決定要因』</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></content:encoded>
+  </item>
+  <item>
+   <title>【S19】2次債券10 構造型モデルとマートンモデル</title>
+   <guid isPermaLink="false">cma-L2-1C-10</guid>
+   <pubDate>Thu, 08 Jan 2026 22:00:00 +0900</pubDate>
+   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L2-1C-10.mp3" length="5476563" type="audio/mpeg"/>
+   <itunes:duration>00:11:25</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:season>19</itunes:season>
+   <itunes:episode>191</itunes:episode>
+   <itunes:explicit>false</itunes:explicit>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L2-1C-10/transcript.vtt" type="text/vtt"/>
+   <description><![CDATA[<p>範囲：株式を資産のコール、負債を無リスク債引くプットとみる見方、1期間の二項による評価、プットの分の信用スプレッド</p>
+■ 設定<ul><li>資産の価値は今100億円、1年後に130億円か70億円</li><li>負債：1年後に額面80億円を返す割引債。無リスク金利1%</li></ul>
+<br>■ 式<ul><li>上がるリスク中立確率 ＝（101億円 － 70億円）÷（130億円 － 70億円）</li><li>株式 ＝ 資産のコール（権利行使価格は負債の額面）</li><li>負債 ＝ 無リスクの債券 － プット ＝ 資産 － 株式</li></ul>
+<br>■ 例の答え<ul><li>上がる確率 約0.517、デフォルトの確率 約0.483</li><li>株式 約25.6億円、負債 約74.4億円（無リスクの債券 約79.2億円 － プット 約4.8億円）</li><li>負債の利回り 約7.5%、スプレッド 約6.5%</li></ul>
+<br>■ 落とし穴<ul><li>株式はプットではなくコール。負債は無リスクの債券からプットを引いたもの</li><li>株式と負債は同じリスク中立確率と無リスク金利で評価する（合計が資産の価値に一致）</li></ul>
+<br>■ 参考<ul><li>【S04】1次デリバティブ09『プットコールパリティ』</li><li>【S04】1次デリバティブ11『二項モデル』</li><li>【S04】1次デリバティブ13『ブラックショールズモデル』</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></description>
+   <content:encoded><![CDATA[<p>範囲：株式を資産のコール、負債を無リスク債引くプットとみる見方、1期間の二項による評価、プットの分の信用スプレッド</p>
+■ 設定<ul><li>資産の価値は今100億円、1年後に130億円か70億円</li><li>負債：1年後に額面80億円を返す割引債。無リスク金利1%</li></ul>
+<br>■ 式<ul><li>上がるリスク中立確率 ＝（101億円 － 70億円）÷（130億円 － 70億円）</li><li>株式 ＝ 資産のコール（権利行使価格は負債の額面）</li><li>負債 ＝ 無リスクの債券 － プット ＝ 資産 － 株式</li></ul>
+<br>■ 例の答え<ul><li>上がる確率 約0.517、デフォルトの確率 約0.483</li><li>株式 約25.6億円、負債 約74.4億円（無リスクの債券 約79.2億円 － プット 約4.8億円）</li><li>負債の利回り 約7.5%、スプレッド 約6.5%</li></ul>
+<br>■ 落とし穴<ul><li>株式はプットではなくコール。負債は無リスクの債券からプットを引いたもの</li><li>株式と負債は同じリスク中立確率と無リスク金利で評価する（合計が資産の価値に一致）</li></ul>
+<br>■ 参考<ul><li>【S04】1次デリバティブ09『プットコールパリティ』</li><li>【S04】1次デリバティブ11『二項モデル』</li><li>【S04】1次デリバティブ13『ブラックショールズモデル』</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></content:encoded>
+  </item>
   <item>
    <title>【S08】1次オルタナティブ03 ヘッジファンド</title>
    <guid isPermaLink="false">cma-L1-1H-03-2</guid>
