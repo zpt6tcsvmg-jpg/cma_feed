@@ -12,7 +12,7 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>serial</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Fri, 18 Dec 2026 21:03:22 +0900</lastBuildDate>
+  <lastBuildDate>Fri, 18 Dec 2026 22:29:42 +0900</lastBuildDate>
   <item>
    <title>【S19】2次債券11 マートンモデルと富の移転</title>
    <guid isPermaLink="false">cma-L2-1C-11</guid>
@@ -23,7 +23,7 @@
    <itunes:season>19</itunes:season>
    <itunes:episode>192</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
-   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L2-1C-11/transcript.vtt" type="text/vtt"/>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L2-1C-11/transcript.html" type="text/html"/>
    <description><![CDATA[<p>範囲：資産のリスク上昇による株主への価値の移転と利害の対立、レバレッジとスプレッド、株式と負債の評価の落とし穴</p>
 ■ 設定<ul><li>L2-1C-10 の例題1の会社：資産の価値は今100億円、1年後に130億円か70億円</li><li>負債：1年後に額面80億円を返す割引債。無リスク金利1%</li><li>株式 約25.6億円、負債 約74.4億円、利回り 約7.5%、スプレッド 約6.5%</li></ul>
 <br>■ 式<ul><li>上がるリスク中立確率 ＝（101億円 － 下の値）÷（上の値 － 下の値）</li><li>負債 ＝ 資産 － 株式</li></ul>
@@ -53,7 +53,7 @@
    <itunes:season>19</itunes:season>
    <itunes:episode>191</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
-   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L2-1C-10/transcript.vtt" type="text/vtt"/>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L2-1C-10/transcript.html" type="text/html"/>
    <description><![CDATA[<p>範囲：株式を資産のコール、負債を無リスク債引くプットとみる見方、1期間の二項による評価、プットの分の信用スプレッド</p>
 ■ 設定<ul><li>資産の価値は今100億円、1年後に130億円か70億円</li><li>負債：1年後に額面80億円を返す割引債。無リスク金利1%</li></ul>
 <br>■ 式<ul><li>上がるリスク中立確率 ＝（101億円 － 70億円）÷（130億円 － 70億円）</li><li>株式 ＝ 資産のコール（権利行使価格は負債の額面）</li><li>負債 ＝ 無リスクの債券 － プット ＝ 資産 － 株式</li></ul>
@@ -81,7 +81,7 @@
    <itunes:season>8</itunes:season>
    <itunes:episode>75</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
-   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1H-03/transcript.vtt" type="text/vtt"/>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1H-03/transcript.html" type="text/html"/>
    <description><![CDATA[<p>範囲：戦略の四系統とマーケット・ニュートラルのリスク、管理報酬と成功報酬の計算、ハイ・ウォーター・マークとハードル・レート、生存者バイアスなど成績の数字の落とし穴</p>
 ■ 設定<ul><li>資産100億円、報酬を引く前に15%増えて115億円</li><li>管理報酬は期首の資産の2%、成功報酬は管理報酬を引いた後の利益の20%</li></ul>
 <br>■ 式<ul><li>管理報酬 ＝ 期首の資産 × 2%</li><li>成功報酬 ＝（管理報酬を引いた後の資産 － 基準）× 20%</li></ul>
@@ -111,7 +111,7 @@
    <itunes:season>4</itunes:season>
    <itunes:episode>51</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
-   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1D-10/transcript.vtt" type="text/vtt"/>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1D-10/transcript.html" type="text/html"/>
    <description><![CDATA[<p>範囲：パリティを使った合成ポジション（プット、コール、株、先渡し）、配当がある場合、アメリカン・タイプでは不等式になること</p>
 ■ 設定<ul><li>前回と同じ例：株価3000、権利行使価格3000、満期まで1年、金利1%、コール150、プット約120</li></ul>
 <br>■ 式<ul><li>コールの価格 ＋ 権利行使価格の現在価値 ＝ 株価 ＋ プットの価格</li><li>配当があれば、株価の代わりに株価 － 配当の現在価値を使う</li></ul>
@@ -139,7 +139,7 @@
    <itunes:season>4</itunes:season>
    <itunes:episode>50</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
-   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1D-09/transcript.vtt" type="text/vtt"/>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1D-09/transcript.html" type="text/html"/>
    <description><![CDATA[<p>範囲：二つのポートフォリオの比較からパリティを導く。アット・ザ・マネーでもコールとプットの値段が違う理由、裁定取引の組み方</p>
 ■ 設定<ul><li>配当のない株のヨーロピアン・オプション</li><li>株価3000、権利行使価格3000、満期まで1年、金利1%、コール150</li></ul>
 <br>■ 式<ul><li>コールの価格 ＋ 権利行使価格の現在価値 ＝ 株価 ＋ プットの価格</li><li>コールの価格 － プットの価格 ＝ 株価 － 権利行使価格の現在価値</li></ul>
@@ -169,7 +169,7 @@
    <itunes:season>4</itunes:season>
    <itunes:episode>42</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
-   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1D-01/transcript.vtt" type="text/vtt"/>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1D-01/transcript.html" type="text/html"/>
    <description><![CDATA[<p>範囲：デリバティブの三つの型、先渡しと先物の違い（取引所、限月、値洗い、証拠金、差金決済）、買い手と売り手の損益、ゼロサム、レバレッジ</p>
 ■ 設定<ul><li>TOPIX先物：1ポイント1万円、2800で1枚買う</li><li>1日目の終わり2830、2日目の終わり2790で反対売買</li><li>レバレッジの確認：証拠金150万円</li></ul>
 <br>■ 式<ul><li>先渡しの買い手の損益 ＝ 満期の市場価格 － 約束の値段（売り手は逆）</li><li>先物の損益 ＝（最後の値段 － 最初の値段）× 1万円</li></ul>
@@ -199,7 +199,7 @@
    <itunes:season>1</itunes:season>
    <itunes:episode>4</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
-   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1A-04/transcript.vtt" type="text/vtt"/>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1A-04/transcript.html" type="text/html"/>
    <description><![CDATA[<p>範囲：シナリオから期待収益率、分散、標準偏差を求める。偏差を2乗する理由、標準偏差に戻す理由、単位の扱い</p>
 ■ 設定<ul><li>確率：好況30%、平常50%、不況20%</li><li>株Aの収益率：好況 ＋30%、平常 ＋10%、不況 －20%</li></ul>
 <br>■ 式<ul><li>期待収益率 ＝（確率 × そのシナリオの収益率）の合計</li><li>分散 ＝（確率 × 偏差^2）の合計。偏差 ＝ 収益率 － 期待収益率</li><li>標準偏差 ＝ √分散</li></ul>
@@ -229,7 +229,7 @@
    <itunes:season>1</itunes:season>
    <itunes:episode>3</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
-   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1A-03/transcript.vtt" type="text/vtt"/>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1A-03/transcript.html" type="text/html"/>
    <description><![CDATA[<p>範囲：複利の回数と連続複利、対数収益率の足し算できる性質、名目と実質（割り算で直す理由と引き算の近似）</p>
 ■ 設定<ul><li>年10%の預金を、年1回、半年ごと、連続複利で比べる</li><li>100円の株が、1年目110円、2年目99円</li><li>名目収益率5%、物価上昇率2%</li></ul>
 <br>■ 式<ul><li>連続複利の収益率 ＝ 自然対数（1 ＋ ふつうの収益率）</li><li>ふつうの収益率 ＝ ネイピア数^（連続複利の収益率）－ 1</li><li>実質収益率 ＝（1 ＋ 名目）÷（1 ＋ 物価上昇率）－ 1 ≒ 名目 － 物価上昇率</li></ul>
@@ -259,7 +259,7 @@
    <itunes:season>1</itunes:season>
    <itunes:episode>2</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
-   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1A-02/transcript.vtt" type="text/vtt"/>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1A-02/transcript.html" type="text/html"/>
    <description><![CDATA[<p>範囲：算術平均と幾何平均の違い、n乗根をとる理由、幾何平均が小さくなる理由と分散の2分の1の近似、使い分け</p>
 ■ 設定<ul><li>1年目 ＋50%、2年目 －50%の株</li><li>近似の確認：1年目 ＋20%、2年目 －10%</li></ul>
 <br>■ 式<ul><li>算術平均 ＝ 収益率の合計 ÷ 年数</li><li>幾何平均 ＝（1 ＋ 収益率）をすべて掛けた値の、年数と同じ数の乗根 － 1</li><li>幾何平均 ≒ 算術平均 － 分散 ÷ 2</li></ul>
@@ -287,7 +287,7 @@
    <itunes:season>1</itunes:season>
    <itunes:episode>1</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
-   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1A-01/transcript.vtt" type="text/vtt"/>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1A-01/transcript.html" type="text/html"/>
    <description><![CDATA[<p>範囲：保有期間収益率をインカムとキャピタルに分けて導く。期首の価格で割る理由、複数期間の連結（足さずに掛ける理由）、年率換算</p>
 ■ 設定<ul><li>1000円で買い、1年後に1070円で売る。その間の配当30円</li></ul>
 <br>■ 式<ul><li>保有期間収益率 ＝（売った価格 － 買った価格 ＋ 配当）÷ 買った価格</li><li>複数の期間 ＝（1 ＋ 1年目の収益率）×（1 ＋ 2年目の収益率）－ 1</li><li>年率 ＝ 期間全体の倍率の、年数と同じ数の乗根 － 1（3年なら3乗根）</li></ul>
