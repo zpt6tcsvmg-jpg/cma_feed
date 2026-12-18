@@ -64,7 +64,7 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 <div class="test">
   <h3>Background test</h3>
   <ol>
-    <li>Start the 3-minute test clip (top of the list), or any lecture, and let it play for a few seconds.</li>
+    <li>Start one of the two test items at the top of the list and let it play for a few seconds. The full lectures below can't play in Safari yet.</li>
     <li>Lock the phone for 30 seconds, then unlock.</li>
     <li>Play again, switch to another app for 30 seconds, then come back.</li>
   </ol>
@@ -204,7 +204,8 @@ function parseVtt(v){const ts=x=>{const [h,m,r]=x.split(':');return +h*3600+ +m*
   return v.trim().split(/\n\s*\n/).slice(1).map(b=>{const L=b.trim().split('\n'),i=L.findIndex(l=>l.includes('-->'));if(i<0)return null;const [a,z]=L[i].split('-->').map(x=>x.trim().split(' ')[0]);return [ts(a),ts(z),L.slice(i+1).join(' ').trim()]}).filter(Boolean)}
 fetch('../episodes.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   d.sort((a,b)=>a.episode-b.episode);
-  EPS=[{id:'TEST',title:'Test clip: first 3 minutes of 投資理論01 (file on this site)',dur:180,src:'test-clip.mp3',vtt:'../episodes/L1-1A-01/transcript.vtt'}]
+  EPS=[{id:'TEST',title:'Test clip: first 3 minutes of 投資理論01 (file on this site)',dur:180,src:'test-clip.mp3',vtt:'../episodes/L1-1A-01/transcript.vtt'},
+    {id:'TEST-SMALL',title:'Test: all of 投資理論01 at about a third of the size (file on this site)',dur:716,src:'small-L1-1A-01.mp3',vtt:'../episodes/L1-1A-01/transcript.vtt'}]
     .concat(d.map(e=>({id:e.id,title:e.title,dur:e.duration,src:e.audio_url,vtt:'../episodes/'+e.id+'/transcript.vtt',scope:((e.description_html||'').match(/<p>(.*?)<\/p>/)||['',''])[1].replace(/<[^>]+>/g,'')})));drawList();const last=store.get('cma.last',null);if(last&&EPS.some(e=>e.id===last)){load(last,false);$('epsbox').open=false}})
   .catch(()=>{list.innerHTML='<li class="empty">The episode list could not be loaded.</li>'});
 }
