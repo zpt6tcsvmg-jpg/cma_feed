@@ -1,0 +1,63 @@
+# Copies every MP3 in the audio-cma release to the Cloudflare R2 bucket, so the web player
+# can stream it as audio (GitHub serves release files as downloads, which Safari won't play).
+# Runs by hand and after each "Upload episode audio" run. Skips files already in the bucket.
+# Needs repository secrets R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET.
+name: Copy audio to Cloudflare R2
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/sync-r2.yml"]
+  workflow_run:
+    workflows: ["Upload episode audio"]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: sync-r2
+  cancel-in-progress: false
+env:
+  PUBLIC_URL: https://pub-d60667041a4d4dd7a231d90532c8c1af.r2.dev
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      ACCOUNT: ${{ secrets.R2_ACCOUNT_ID }}
+      BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - name: Check the secrets are set
+        run: |
+          for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY ACCOUNT BUCKET; do
+            [ -n "${!v}" ] || { echo "::error::Missing secret for $v"; exit 1; }
+          done
+      - name: Copy new release audio to R2
+        run: |
+          set -euo pipefail
+          R2="https://${ACCOUNT}.r2.cloudflarestorage.com"
+          have=$(aws s3 ls "s3://$BUCKET/audio-cma/" --endpoint-url "$R2" | awk '{print $4}' || true)
+          mkdir -p dl
+          n=0
+          for name in $(gh release view audio-cma --json assets --jq '.assets[].name' | grep '\.mp3$'); do
+            if grep -qx "$name" <<<"$have"; then continue; fi
+            gh release download audio-cma --pattern "$name" --dir dl --clobber
+            aws s3 cp "dl/$name" "s3://$BUCKET/audio-cma/$name" --endpoint-url "$R2" \
+              --content-type audio/mpeg --cache-control "public, max-age=86400" --only-show-errors
+            echo "copied $name"; n=$((n+1)); rm -f "dl/$name"
+          done
+          echo "copied $n new file(s)"
+      - name: Check one file streams as audio
+        run: |
+          set -euo pipefail
+          name=$(gh release view audio-cma --json assets --jq '.assets[].name' | grep '\.mp3$' | head -1)
+          curl -sS -o /dev/null -D h.txt -H 'Range: bytes=0-1023' "$PUBLIC_URL/audio-cma/$name"
+          cat h.txt
+          grep -qE '^HTTP/[0-9.]+ 206' h.txt || { echo "::error::No range support (expected 206)"; exit 1; }
+          grep -qi '^content-type: audio/mpeg' h.txt || { echo "::error::Wrong content type"; exit 1; }
+          echo "OK: $PUBLIC_URL/audio-cma/$name streams as audio with range requests"
