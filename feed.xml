@@ -12,7 +12,7 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>serial</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Sat, 19 Dec 2026 11:27:49 +0900</lastBuildDate>
+  <lastBuildDate>Sat, 19 Dec 2026 11:30:27 +0900</lastBuildDate>
   <item>
    <title>【S19】2次債券11 マートンモデルと富の移転</title>
    <guid isPermaLink="false">cma-L2-1C-11</guid>
@@ -186,6 +186,36 @@
 <br>■ 考える問題<ul><li>100万ドルを1ドル150円で売る先渡し、満期のレートは160円</li><li>契約だけでは1000万円の損。輸出の売上の100万ドルの円での価値が1億5000万円から1億6000万円へ1000万円増え、打ち消し合う</li><li>手取りは1億5000万円に固定（140円でも同じ）</li></ul>
 <br>■ 見分け方<ul><li>先物：取引所、標準化、反対売買、証拠金、値洗い、清算機関</li><li>先渡し：相対、自由な条件、相手の信用リスク</li></ul>
 <br>■ 落とし穴<ul><li>先物を買っても代金は払わない（証拠金は担保）。株価指数先物は満期もSQで差金決済</li><li>値洗いがあっても最終的な損益は先渡しと同じ。違うのは精算のタイミング</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></content:encoded>
+  </item>
+  <item>
+   <title>【S01】1次投資理論06 2資産ポートフォリオのリスク</title>
+   <guid isPermaLink="false">cma-L1-1A-06</guid>
+   <pubDate>Thu, 01 Jan 2026 05:00:00 +0900</pubDate>
+   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1A-06.mp3" length="7910548" type="audio/mpeg"/>
+   <itunes:duration>00:16:29</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:season>1</itunes:season>
+   <itunes:episode>6</itunes:episode>
+   <itunes:explicit>false</itunes:explicit>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1A-06/transcript.html" type="text/html"/>
+   <description><![CDATA[<p>範囲：ポートフォリオの期待収益率と分散の式を偏差の和の2乗から導く。ウェイトが2乗になる理由、相関係数が1の境界</p>
+■ 設定<ul><li>株式ファンド：期待収益率10%、標準偏差20%</li><li>債券ファンド：期待収益率5%、標準偏差10%</li><li>相関係数0.2、半分ずつ投資</li></ul>
+<br>■ 式<ul><li>期待収益率 ＝ ウェイトによる加重平均</li><li>分散 ＝ 株式のウェイト^2 × 株式の分散 ＋ 債券のウェイト^2 × 債券の分散 ＋ 2 × 二つのウェイト × 共分散</li><li>共分散 ＝ 相関係数 × 二つの標準偏差</li></ul>
+<br>■ 例の答え<ul><li>期待収益率 7.5%、共分散 40</li><li>分散 ＝ 100 ＋ 25 ＋ 20 ＝ 145、標準偏差 約12%（加重平均の15%より小さい）</li></ul>
+<br>■ 考える問題<ul><li>相関係数が1なら：共分散 200、分散 225、標準偏差 15%</li><li>加重平均と等しくなるのは相関係数1のときだけ</li></ul>
+<br>■ 落とし穴<ul><li>共分散の項の2を落とさない（落とすと145ではなく135）</li><li>相関係数をそのまま入れず、共分散に直してから使う</li><li>標準偏差の加重平均はリスクではない（等しいのは相関係数1のときだけ）</li><li>% の数字と小数を一つの式の中で混ぜない（小数なら株式の分散0.04、債券の分散0.01、共分散0.004）</li></ul>
+<br>■ 参考<ul><li>【S01】1次投資理論04『期待収益率と分散』</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></description>
+   <content:encoded><![CDATA[<p>範囲：ポートフォリオの期待収益率と分散の式を偏差の和の2乗から導く。ウェイトが2乗になる理由、相関係数が1の境界</p>
+■ 設定<ul><li>株式ファンド：期待収益率10%、標準偏差20%</li><li>債券ファンド：期待収益率5%、標準偏差10%</li><li>相関係数0.2、半分ずつ投資</li></ul>
+<br>■ 式<ul><li>期待収益率 ＝ ウェイトによる加重平均</li><li>分散 ＝ 株式のウェイト^2 × 株式の分散 ＋ 債券のウェイト^2 × 債券の分散 ＋ 2 × 二つのウェイト × 共分散</li><li>共分散 ＝ 相関係数 × 二つの標準偏差</li></ul>
+<br>■ 例の答え<ul><li>期待収益率 7.5%、共分散 40</li><li>分散 ＝ 100 ＋ 25 ＋ 20 ＝ 145、標準偏差 約12%（加重平均の15%より小さい）</li></ul>
+<br>■ 考える問題<ul><li>相関係数が1なら：共分散 200、分散 225、標準偏差 15%</li><li>加重平均と等しくなるのは相関係数1のときだけ</li></ul>
+<br>■ 落とし穴<ul><li>共分散の項の2を落とさない（落とすと145ではなく135）</li><li>相関係数をそのまま入れず、共分散に直してから使う</li><li>標準偏差の加重平均はリスクではない（等しいのは相関係数1のときだけ）</li><li>% の数字と小数を一つの式の中で混ぜない（小数なら株式の分散0.04、債券の分散0.01、共分散0.004）</li></ul>
+<br>■ 参考<ul><li>【S01】1次投資理論04『期待収益率と分散』</li></ul>
 <p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
 ]]></content:encoded>
   </item>
