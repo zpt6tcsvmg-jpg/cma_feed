@@ -12,7 +12,7 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>serial</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Sun, 20 Dec 2026 12:38:24 +0900</lastBuildDate>
+  <lastBuildDate>Sun, 20 Dec 2026 15:44:54 +0900</lastBuildDate>
   <item>
    <title>【S19】2次債券11 マートンモデルと富の移転</title>
    <guid isPermaLink="false">cma-L2-1C-11</guid>
@@ -186,6 +186,64 @@
 <br>■ 考える問題<ul><li>100万ドルを1ドル150円で売る先渡し、満期のレートは160円</li><li>契約だけでは1000万円の損。輸出の売上の100万ドルの円での価値が1億5000万円から1億6000万円へ1000万円増え、打ち消し合う</li><li>手取りは1億5000万円に固定（140円でも同じ）</li></ul>
 <br>■ 見分け方<ul><li>先物：取引所、標準化、反対売買、証拠金、値洗い、清算機関</li><li>先渡し：相対、自由な条件、相手の信用リスク</li></ul>
 <br>■ 落とし穴<ul><li>先物を買っても代金は払わない（証拠金は担保）。株価指数先物は満期もSQで差金決済</li><li>値洗いがあっても最終的な損益は先渡しと同じ。違うのは精算のタイミング</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></content:encoded>
+  </item>
+  <item>
+   <title>【S01】1次投資理論09 無差別曲線</title>
+   <guid isPermaLink="false">cma-L1-1A-09</guid>
+   <pubDate>Thu, 01 Jan 2026 08:00:00 +0900</pubDate>
+   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1A-09.mp3" length="6261072" type="audio/mpeg"/>
+   <itunes:duration>00:13:03</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:season>1</itunes:season>
+   <itunes:episode>9</itunes:episode>
+   <itunes:explicit>false</itunes:explicit>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1A-09/transcript.html" type="text/html"/>
+   <description><![CDATA[<p>範囲：平均と標準偏差の平面での無差別曲線。右上がりで下に凸になる理由、リスク回避度と傾き、切片の確実性等価</p>
+■ 設定<ul><li>リスク回避度4、効用0.05（確実な5%と同じ満足）の無差別曲線</li></ul>
+<br>■ 式<ul><li>必要な期待収益率 ＝ 効用 ＋ 上乗せ</li><li>上乗せ ＝ リスク回避度 × 分散 ÷ 2（リスク回避度4なら分散の2倍）</li></ul>
+<br>■ 例の答え<ul><li>標準偏差 ゼロ 5%、10% 7%、20% 13%、30% 23%（上乗せ 2%、8%、18%）</li><li>標準偏差を10%ずつ増やすときの増え方：2%、6%、10%（分散の増え方 0.01、0.03、0.05 の2倍。右ほど急）</li><li>標準偏差20%、期待収益率12%のファンド：12% － 8% で効用0.04、曲線の下</li></ul>
+<br>■ 考える問題<ul><li>確実な5%と同じ満足の曲線で、標準偏差20%（分散0.04）の点</li><li>リスク回避度2なら上乗せ4%で9%、8なら上乗せ16%で21%（上乗せはリスク回避度に比例）</li></ul>
+<br>■ 見分け方<ul><li>リスク回避的：右上がりで下に凸。中立的：水平。愛好的：右下がり</li><li>左上の曲線ほど効用が高い。縦軸との交点は確実性等価の収益率</li><li>リスク回避度が大きいほど曲線は急</li></ul>
+<br>■ 落とし穴<ul><li>横軸は標準偏差。式には2乗した分散を入れる</li><li>効用が高いのは右上ではなく左上</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></description>
+   <content:encoded><![CDATA[<p>範囲：平均と標準偏差の平面での無差別曲線。右上がりで下に凸になる理由、リスク回避度と傾き、切片の確実性等価</p>
+■ 設定<ul><li>リスク回避度4、効用0.05（確実な5%と同じ満足）の無差別曲線</li></ul>
+<br>■ 式<ul><li>必要な期待収益率 ＝ 効用 ＋ 上乗せ</li><li>上乗せ ＝ リスク回避度 × 分散 ÷ 2（リスク回避度4なら分散の2倍）</li></ul>
+<br>■ 例の答え<ul><li>標準偏差 ゼロ 5%、10% 7%、20% 13%、30% 23%（上乗せ 2%、8%、18%）</li><li>標準偏差を10%ずつ増やすときの増え方：2%、6%、10%（分散の増え方 0.01、0.03、0.05 の2倍。右ほど急）</li><li>標準偏差20%、期待収益率12%のファンド：12% － 8% で効用0.04、曲線の下</li></ul>
+<br>■ 考える問題<ul><li>確実な5%と同じ満足の曲線で、標準偏差20%（分散0.04）の点</li><li>リスク回避度2なら上乗せ4%で9%、8なら上乗せ16%で21%（上乗せはリスク回避度に比例）</li></ul>
+<br>■ 見分け方<ul><li>リスク回避的：右上がりで下に凸。中立的：水平。愛好的：右下がり</li><li>左上の曲線ほど効用が高い。縦軸との交点は確実性等価の収益率</li><li>リスク回避度が大きいほど曲線は急</li></ul>
+<br>■ 落とし穴<ul><li>横軸は標準偏差。式には2乗した分散を入れる</li><li>効用が高いのは右上ではなく左上</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></content:encoded>
+  </item>
+  <item>
+   <title>【S01】1次投資理論08 効用とリスク回避</title>
+   <guid isPermaLink="false">cma-L1-1A-08</guid>
+   <pubDate>Thu, 01 Jan 2026 07:00:00 +0900</pubDate>
+   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1A-08.mp3" length="8055789" type="audio/mpeg"/>
+   <itunes:duration>00:16:47</itunes:duration>
+   <itunes:episodeType>full</itunes:episodeType>
+   <itunes:season>1</itunes:season>
+   <itunes:episode>8</itunes:episode>
+   <itunes:explicit>false</itunes:explicit>
+   <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L1-1A-08/transcript.html" type="text/html"/>
+   <description><![CDATA[<p>範囲：期待効用、限界効用の逓減、確実性等価とリスク・プレミアム、平均と分散による効用の式とリスク回避度</p>
+■ 設定<ul><li>効用 ＝ √金額（万円）の人。確実な250万円と、表400万円、裏100万円のコイン</li><li>リスク回避度4。株式ファンド 期待収益率10%、標準偏差20%。債券ファンド 6%、10%</li></ul>
+<br>■ 式<ul><li>期待効用 ＝（確率 × その結果の効用）の合計</li><li>リスク・プレミアム ＝ 賭けの期待値 － 確実性等価</li><li>効用 ＝ 期待収益率 － リスク回避度 × 分散 ÷ 2（小数で計算）</li></ul>
+<br>■ 例の答え<ul><li>賭けの期待効用 15、確実な250万円の効用 約15.8</li><li>確実性等価 225万円、リスク・プレミアム 25万円</li><li>効用：株式 0.10 － 0.08 ＝ 0.02、債券 0.06 － 0.02 ＝ 0.04 で債券を選ぶ</li></ul>
+<br>■ 考える問題<ul><li>リスク回避度1なら、株式 0.08、債券 0.055 で株式を選ぶ</li><li>境目はリスク回避度 約2.67</li></ul>
+<br>■ 落とし穴<ul><li>期待収益率と分散は小数にそろえる（10と0.04を混ぜない）</li><li>式に入るのは標準偏差ではなく分散</li><li>2分の1を付けない式もある。問題文の式に従う</li></ul>
+<p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
+]]></description>
+   <content:encoded><![CDATA[<p>範囲：期待効用、限界効用の逓減、確実性等価とリスク・プレミアム、平均と分散による効用の式とリスク回避度</p>
+■ 設定<ul><li>効用 ＝ √金額（万円）の人。確実な250万円と、表400万円、裏100万円のコイン</li><li>リスク回避度4。株式ファンド 期待収益率10%、標準偏差20%。債券ファンド 6%、10%</li></ul>
+<br>■ 式<ul><li>期待効用 ＝（確率 × その結果の効用）の合計</li><li>リスク・プレミアム ＝ 賭けの期待値 － 確実性等価</li><li>効用 ＝ 期待収益率 － リスク回避度 × 分散 ÷ 2（小数で計算）</li></ul>
+<br>■ 例の答え<ul><li>賭けの期待効用 15、確実な250万円の効用 約15.8</li><li>確実性等価 225万円、リスク・プレミアム 25万円</li><li>効用：株式 0.10 － 0.08 ＝ 0.02、債券 0.06 － 0.02 ＝ 0.04 で債券を選ぶ</li></ul>
+<br>■ 考える問題<ul><li>リスク回避度1なら、株式 0.08、債券 0.055 で株式を選ぶ</li><li>境目はリスク回避度 約2.67</li></ul>
+<br>■ 落とし穴<ul><li>期待収益率と分散は小数にそろえる（10と0.04を混ぜない）</li><li>式に入るのは標準偏差ではなく分散</li><li>2分の1を付けない式もある。問題文の式に従う</li></ul>
 <p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
 ]]></content:encoded>
   </item>
