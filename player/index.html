@@ -28,6 +28,12 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 #list button{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;display:grid;gap:2px;min-height:56px}
 #list button[aria-current=true]{border-color:var(--mag);box-shadow:inset 4px 0 0 var(--mag)}
 #list .t{font-weight:600;line-height:1.35}
+.order{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.order button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px;font-weight:600}
+.order button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#fff}
+#list li.gh{font-weight:800;font-size:15px;margin:10px 2px 0}
+#list li.gs{font-weight:600;font-size:13px;color:var(--dim);margin:4px 2px 0}
+#list li.gh:first-child,#list li.gs:first-child{margin-top:0}
 #list .m{color:var(--dim);font-size:13px}
 #list .bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
 #list .bar i{display:block;height:100%;background:var(--brown)}
@@ -78,6 +84,9 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 
 <details class="eps" id="epsbox" open>
   <summary>Episodes</summary>
+  <div class="order" role="group" aria-label="Order the list by">
+    <button type="button" data-o="ep">Episode</button><button type="button" data-o="mod">Module</button><button type="button" data-o="path">Study path</button>
+  </div>
   <ul id="list"></ul>
 </details>
 
@@ -116,10 +125,30 @@ let pos=store.get('cma.pos',{});
 /* tell iPhones this is media playback (ignores the silent switch) */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 
+// Study path: chapter -> modules, in listening order. L1-3D is reference material outside the chapters.
+const PATH=[['I-1',['L1-1A','L1-1B','L1-1E','L2-1A']],['I-2',['L1-1D','L2-1B']],['I-3',['L1-1C','L2-1C']],['I-4',['L2-1D']],
+  ['I-5',['L1-1F','L2-1E']],['I-6',['L1-1G','L2-1F']],['I-7',['L1-1H','L2-1G']],['I-8',['L2-1H']],
+  ['II-1',['L1-2C','L2-2A']],['II-2',['L1-2A','L2-2B']],['II-3',['L1-2B','L2-2C']],
+  ['III-1',['L1-3A','L2-3A']],['III-2',['L1-3B','L2-3B']],['III-3',['L1-3C','L2-3C']],['IV-1',['L1-3E','L2-4A']],
+  ['Reference (L1-3D)',['L1-3D']]];
+let order=store.get('cma.order','ep');
+const modOf=e=>e.id.split('-').slice(0,2).join('-');
+const modName=e=>e.title.replace(/^【S\d+】/,'').replace(/\d+\s.*$/,'').trim();
+function item(e){const p=pos[e.id]||0,pct=Math.min(100,p/e.dur*100);
+  return `<li><button data-id="${esc(e.id)}" aria-current="${cur&&cur.id===e.id}"><span class="t">${esc(e.title)}</span><span class="m">${esc(e.id)} · ${fmt(e.dur)}${p>5?' · '+fmt(p)+' heard':''}</span><span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span></button></li>`}
+function modules(){const m=new Map();for(const e of EPS){const k=modOf(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)}return m}
+const modHead=(k,eps,cls)=>`<li class="${cls}">${esc(k)} · ${esc(modName(eps[0]))}</li>`+eps.map(item).join('');
 function drawList(){
-  list.innerHTML=EPS.map(e=>{const p=pos[e.id]||0,pct=Math.min(100,p/e.dur*100);
-    return `<li><button data-id="${esc(e.id)}" aria-current="${cur&&cur.id===e.id}"><span class="t">${esc(e.title)}</span><span class="m">${esc(e.id)} · ${fmt(e.dur)}${p>5?' · '+fmt(p)+' heard':''}</span><span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span></button></li>`}).join('');
+  document.querySelectorAll('.order button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===order));
+  if(order==='mod'){const m=modules();list.innerHTML=[...m].map(([k,eps])=>modHead(k,eps,'gh')).join('');return}
+  if(order==='path'){const m=modules(),used=new Set();let h='';
+    for(const [ch,mods] of PATH){const here=mods.filter(k=>m.has(k));if(!here.length)continue;
+      h+=`<li class="gh">${esc(ch)}</li>`+here.map(k=>{used.add(k);return modHead(k,m.get(k),'gs')}).join('')}
+    const rest=[...m].filter(([k])=>!used.has(k));if(rest.length)h+='<li class="gh">Other</li>'+rest.map(([k,eps])=>modHead(k,eps,'gs')).join('');
+    list.innerHTML=h;return}
+  list.innerHTML=EPS.map(item).join('');
 }
+document.querySelector('.order').addEventListener('click',ev=>{const b=ev.target.closest('[data-o]');if(!b)return;order=b.dataset.o;store.set('cma.order',order);drawList()});
 function drawTranscript(e){
   head.innerHTML=`<h2>${esc(e.title)}</h2>${e.scope?`<p>${esc(e.scope)}</p>`:''}`;
   tx.innerHTML=e.cues.map((c,i)=>`<p data-i="${i}"><span class="ts">${fmt(c[0])}</span>${esc(c[2])}</p>`).join('');
