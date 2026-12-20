@@ -116,6 +116,12 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 <script>
 {
 const $=id=>document.getElementById(id);
+const BUILD='202612200740';
+function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
+addEventListener('error',ev=>showErr(ev.message));
+/* if a newer version is on the site, load it, so a reopen never runs a stale copy */
+fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();
+  if(v&&v!==BUILD&&sessionStorage.getItem('cma.rl')!==v){sessionStorage.setItem('cma.rl',v);location.replace(location.pathname+'?v='+v)}}).catch(()=>{});
 const au=$('au'),list=$('list'),tx=$('tx'),head=$('head'),msg=$('msg'),seek=$('seek'),playBtn=$('play'),icon=$('icon');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
@@ -141,10 +147,13 @@ function item(e){const p=pos[e.id]||0,pct=Math.min(100,p/e.dur*100);
 function modules(){const m=new Map();for(const e of EPS){const k=modOf(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)}return m}
 const modHead=(k,eps,cls)=>`<li class="${cls}">${esc(k)} · ${esc(modName(eps[0]))}</li>`+eps.map(item).join('');
 const pick=$('pick');let filt=store.get('cma.filter',{mod:'',path:''});
+let pickKey='';
 function setPick(all,opts,val){pick.hidden=false;
-  pick.innerHTML=`<option value="">${esc(all)}</option>`+opts.map(([v,l])=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(l)}</option>`).join('');
-  if(!opts.some(([v])=>v===val))pick.value=''}
-function drawList(){
+  const key=all+'|'+opts.map(o=>o.join('=')).join('|');
+  if(key!==pickKey){pickKey=key;pick.innerHTML=`<option value="">${esc(all)}</option>`+opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}
+  if(pick.value!==val)pick.value=val}
+function drawList(){try{drawList0()}catch(err){showErr(err)}}
+function drawList0(){
   document.querySelectorAll('.order button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===order));
   if(order==='mod'){const m=modules(),f=m.has(filt.mod)?filt.mod:'';
     setPick('All modules',[...m].map(([k,eps])=>[k,k+' · '+modName(eps[0])]),f);
