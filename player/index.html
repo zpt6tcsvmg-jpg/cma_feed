@@ -59,29 +59,14 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 #follow[aria-pressed=false]{opacity:.55}
 #msg{font-size:13px;color:var(--brown);min-height:0}
 #msg:empty{display:none}
-.test{border:1px dashed var(--brown);border-radius:14px;padding:12px 14px;margin:0 0 18px;font-size:14px}
-.test h3{margin:0 0 4px;font-size:15px}
-.test ol{margin:4px 0 6px;padding-left:20px}
-#log{margin:6px 0 0;font-weight:600;color:var(--brown)}
-#log:empty{display:none}
 @media (prefers-reduced-motion:reduce){#tx p{transition:none}}
 </style>
 </head>
 <body>
 <main>
 <h1>CMA lectures</h1>
-<p class="sub">Pick a lecture, press play, read along. Tap a paragraph to jump there. This copy runs on the feed's own site, outside claude.ai.</p>
+<p class="sub">Pick a lecture, press play, read along. Tap a paragraph to jump there.</p>
 
-<div class="test">
-  <h3>Background test</h3>
-  <ol>
-    <li>Start any lecture and let it play for a few seconds.</li>
-    <li>Lock the phone for 30 seconds, then unlock.</li>
-    <li>Play again, switch to another app for 30 seconds, then come back.</li>
-  </ol>
-  This page notes what the audio did while you were away.
-  <p id="log" role="status"></p>
-</div>
 
 <details class="eps" id="epsbox" open>
   <summary>Episodes</summary>
@@ -116,7 +101,7 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='202612200740';
+const BUILD='202612200748';
 function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
 addEventListener('error',ev=>showErr(ev.message));
 /* if a newer version is on the site, load it, so a reopen never runs a stale copy */
@@ -224,8 +209,8 @@ function tick(){
   if('mediaSession' in navigator&&navigator.mediaSession.setPositionState&&au.duration){try{navigator.mediaSession.setPositionState({duration:au.duration,playbackRate:au.playbackRate,position:Math.min(t,au.duration)})}catch(e){}}
 }
 au.addEventListener('timeupdate',tick);
-au.addEventListener('play',()=>{setIcon();note('play')});
-au.addEventListener('pause',()=>{setIcon();note('pause');if(cur){pos[cur.id]=au.currentTime;store.set('cma.pos',pos);drawList()}});
+au.addEventListener('play',setIcon);
+au.addEventListener('pause',()=>{setIcon();if(cur){pos[cur.id]=au.currentTime;store.set('cma.pos',pos);drawList()}});
 au.addEventListener('ended',()=>{if(cur){pos[cur.id]=0;store.set('cma.pos',pos);drawList()}});
 au.addEventListener('error',()=>{if(cur&&cur.alt&&au.src!==cur.alt){au.src=cur.alt;doPlay();return}msg.textContent='This audio could not be played here.'});
 
@@ -240,21 +225,8 @@ function setMeta(){
   h('seekto',d=>{if(d&&d.seekTime!=null)au.currentTime=d.seekTime});
 }
 
-/* background check: what happened while the page was hidden */
-let away=null;
-function note(kind){if(away&&document.hidden&&kind==='pause'&&away.playing&&away.stoppedAt==null)away.stoppedAt=Date.now()}
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){away={at:Date.now(),playing:!au.paused,t0:au.currentTime,stoppedAt:null}}
-  else if(away){
-    const gone=(Date.now()-away.at)/1000,moved=au.currentTime-away.t0;
-    if(away.playing&&gone>3){
-      const ok=moved>gone*0.6*Math.min(1,au.playbackRate);
-      $('log').textContent=ok?`Kept playing: you were away ${fmt(gone)} and the lecture moved on ${fmt(moved)}.`
-        :`Stopped in the background: you were away ${fmt(gone)}, but the lecture only moved ${fmt(moved)}${away.stoppedAt?`, and paused ${Math.round((away.stoppedAt-away.at)/1000)} s after you left`:''}.`;
-    }
-    away=null;tick();scrollToActive(true);
-  }
-});
+/* when coming back to the app, catch the transcript up with the audio */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();scrollToActive(true)}});
 
 function parseVtt(v){const ts=x=>{const [h,m,r]=x.split(':');return +h*3600+ +m*60+ +r};
   return v.trim().split(/\n\s*\n/).slice(1).map(b=>{const L=b.trim().split('\n'),i=L.findIndex(l=>l.includes('-->'));if(i<0)return null;const [a,z]=L[i].split('-->').map(x=>x.trim().split(' ')[0]);return [ts(a),ts(z),L.slice(i+1).join(' ').trim()]}).filter(Boolean)}
