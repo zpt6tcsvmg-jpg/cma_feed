@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-title" content="CMA lectures">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
 <meta name="theme-color" content="#fbfbf2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1c24" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex">
@@ -101,7 +103,7 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='202612200748';
+const BUILD='202612201007';
 function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
 addEventListener('error',ev=>showErr(ev.message));
 /* if a newer version is on the site, load it, so a reopen never runs a stale copy */
