@@ -31,6 +31,7 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 .order{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
 .order button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px;font-weight:600}
 .order button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#fff}
+#pick{width:100%;min-height:44px;margin:0 0 10px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;font-size:16px}
 #list li.gh{font-weight:800;font-size:15px;margin:10px 2px 0}
 #list li.gs{font-weight:600;font-size:13px;color:var(--dim);margin:4px 2px 0}
 #list li.gh:first-child,#list li.gs:first-child{margin-top:0}
@@ -87,6 +88,7 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
   <div class="order" role="group" aria-label="Order the list by">
     <button type="button" data-o="ep">Episode</button><button type="button" data-o="mod">Module</button><button type="button" data-o="path">Study path</button>
   </div>
+  <select id="pick" aria-label="Show only" hidden></select>
   <ul id="list"></ul>
 </details>
 
@@ -138,16 +140,25 @@ function item(e){const p=pos[e.id]||0,pct=Math.min(100,p/e.dur*100);
   return `<li><button data-id="${esc(e.id)}" aria-current="${cur&&cur.id===e.id}"><span class="t">${esc(e.title)}</span><span class="m">${esc(e.id)} · ${fmt(e.dur)}${p>5?' · '+fmt(p)+' heard':''}</span><span class="bar"><i style="width:${pct.toFixed(1)}%"></i></span></button></li>`}
 function modules(){const m=new Map();for(const e of EPS){const k=modOf(e);if(!m.has(k))m.set(k,[]);m.get(k).push(e)}return m}
 const modHead=(k,eps,cls)=>`<li class="${cls}">${esc(k)} · ${esc(modName(eps[0]))}</li>`+eps.map(item).join('');
+const pick=$('pick');let filt=store.get('cma.filter',{mod:'',path:''});
+function setPick(all,opts,val){pick.hidden=false;
+  pick.innerHTML=`<option value="">${esc(all)}</option>`+opts.map(([v,l])=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(l)}</option>`).join('');
+  if(!opts.some(([v])=>v===val))pick.value=''}
 function drawList(){
   document.querySelectorAll('.order button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===order));
-  if(order==='mod'){const m=modules();list.innerHTML=[...m].map(([k,eps])=>modHead(k,eps,'gh')).join('');return}
-  if(order==='path'){const m=modules(),used=new Set();let h='';
-    for(const [ch,mods] of PATH){const here=mods.filter(k=>m.has(k));if(!here.length)continue;
-      h+=`<li class="gh">${esc(ch)}</li>`+here.map(k=>{used.add(k);return modHead(k,m.get(k),'gs')}).join('')}
-    const rest=[...m].filter(([k])=>!used.has(k));if(rest.length)h+='<li class="gh">Other</li>'+rest.map(([k,eps])=>modHead(k,eps,'gs')).join('');
-    list.innerHTML=h;return}
+  if(order==='mod'){const m=modules(),f=m.has(filt.mod)?filt.mod:'';
+    setPick('All modules',[...m].map(([k,eps])=>[k,k+' · '+modName(eps[0])]),f);
+    list.innerHTML=[...m].filter(([k])=>!f||k===f).map(([k,eps])=>modHead(k,eps,'gh')).join('');return}
+  if(order==='path'){const m=modules(),used=new Set(),groups=[];
+    for(const [ch,mods] of PATH){const here=mods.filter(k=>m.has(k));if(!here.length)continue;here.forEach(k=>used.add(k));groups.push([ch,here])}
+    const rest=[...m.keys()].filter(k=>!used.has(k));if(rest.length)groups.push(['Other',rest]);
+    const f=groups.some(([c])=>c===filt.path)?filt.path:'';
+    setPick('All chapters',groups.map(([c,mods])=>[c,c+'  ('+mods.join(', ')+')']),f);
+    list.innerHTML=groups.filter(([c])=>!f||c===f).map(([c,mods])=>`<li class="gh">${esc(c)}</li>`+mods.map(k=>modHead(k,m.get(k),'gs')).join('')).join('');return}
+  pick.hidden=true;
   list.innerHTML=EPS.map(item).join('');
 }
+pick.addEventListener('change',()=>{if(order==='mod')filt.mod=pick.value;else if(order==='path')filt.path=pick.value;store.set('cma.filter',filt);drawList()});
 document.querySelector('.order').addEventListener('click',ev=>{const b=ev.target.closest('[data-o]');if(!b)return;order=b.dataset.o;store.set('cma.order',order);drawList()});
 function drawTranscript(e){
   head.innerHTML=`<h2>${esc(e.title)}</h2>${e.scope?`<p>${esc(e.scope)}</p>`:''}`;
