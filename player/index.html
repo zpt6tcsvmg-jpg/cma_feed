@@ -103,7 +103,7 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='202612201007';
+const BUILD='202612210543';
 function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
 addEventListener('error',ev=>showErr(ev.message));
 /* if a newer version is on the site, load it, so a reopen never runs a stale copy */
@@ -195,10 +195,25 @@ list.addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(!b)
 tx.addEventListener('click',ev=>{const p=ev.target.closest('[data-i]');if(!p||!cur||!cur.cues)return;au.currentTime=cur.cues[+p.dataset.i][0];if(au.paused)doPlay();userScrollAt=0});
 ['wheel','touchmove'].forEach(t=>addEventListener(t,()=>{userScrollAt=Date.now()},{passive:true}));
 
+/* Follow-along: keep the spot being read in the upper part of the screen.
+   Paragraphs can run longer than the screen, so this tracks progress inside the
+   paragraph too, and checks on every time update rather than only when the paragraph changes. */
+function readingY(){
+  if(activeIdx<0||!cur||!cur.cues)return null;const el=tx.children[activeIdx],c=cur.cues[activeIdx];if(!el||!c)return null;
+  const r=el.getBoundingClientRect(),len=Math.max(1,c[1]-c[0]),f=Math.min(1,Math.max(0,((au.currentTime||0)-c[0])/len));
+  return {top:r.top,y:r.top+f*r.height};
+}
+let autoAt=0;
 function scrollToActive(force){
-  if(activeIdx<0)return;const el=tx.children[activeIdx];if(!el)return;
-  if(!force&&(!follow||Date.now()-userScrollAt<6000||document.hidden))return;
-  el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  if(!force&&(!follow||Date.now()-userScrollAt<5000||Date.now()-autoAt<1000||document.hidden))return;
+  const p=readingY();if(!p)return;
+  const barH=$('bar').getBoundingClientRect().height,view=innerHeight-barH,topPad=Math.max(16,view*0.08);
+  // aim: paragraph start visible when it begins, reading line around 35% of the visible area
+  let want=Math.max(p.top-topPad,p.y-view*0.35);if(p.top>topPad&&p.top<view*0.45&&p.y<view*0.6)want=0;
+  if(!force&&want>-view*0.05&&want<view*0.25&&p.y<view*0.65&&p.y>topPad)return; // already comfortably in view
+  if(Math.abs(want)<4)return;
+  autoAt=Date.now();
+  scrollBy({top:want,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 let lastSave=0;
 function tick(){
@@ -206,7 +221,8 @@ function tick(){
   if(!seek.matches(':active'))seek.value=Math.floor(t);
   $('cur').textContent=fmt(t);
   let i=-1;const c=cur.cues||[];for(let k=0;k<c.length;k++){if(t>=c[k][0]-0.05)i=k;else break}
-  if(i!==activeIdx){if(tx.children[activeIdx])tx.children[activeIdx].classList.remove('on');activeIdx=i;if(tx.children[i]){tx.children[i].classList.add('on');scrollToActive(false)}}
+  if(i!==activeIdx){if(tx.children[activeIdx])tx.children[activeIdx].classList.remove('on');activeIdx=i;if(tx.children[i])tx.children[i].classList.add('on')}
+  scrollToActive(false);
   if(Date.now()-lastSave>4000){lastSave=Date.now();pos[cur.id]=au.ended?0:t;store.set('cma.pos',pos)}
   if('mediaSession' in navigator&&navigator.mediaSession.setPositionState&&au.duration){try{navigator.mediaSession.setPositionState({duration:au.duration,playbackRate:au.playbackRate,position:Math.min(t,au.duration)})}catch(e){}}
 }
