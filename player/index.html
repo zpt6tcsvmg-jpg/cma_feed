@@ -103,7 +103,7 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='202612210956';
+const BUILD='202612210958';
 function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
 addEventListener('error',ev=>showErr(ev.message));
 /* if a newer version is on the site, load it, so a reopen never runs a stale copy */
@@ -122,7 +122,7 @@ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 
 // Study path (adopted Dec 21 2026): chapter -> parts in listening order.
 // A part is a module, or [module, first, last] for a range of its episodes. L1-3D is reference material outside the chapters.
-const PATH=[['I-1',[['L1-1A',1,14],'L1-1B','L1-1E','L2-1A']],['I-2',[['L1-1A',15,99],'L2-1B']],['I-3',['L1-1C','L1-1D','L2-1C']],['I-4',['L2-1D']],
+const PATH=[['I-1',[['L1-1A',1,14],'L1-1B','L1-1E','L2-1A']],['I-2',[['L1-1A',15,17],'L2-1B']],['I-3',['L1-1C','L1-1D','L2-1C']],['I-4',['L2-1D']],
   ['I-5',['L1-1F','L2-1E']],['I-6',['L1-1G','L2-1F']],['I-7',['L1-1H','L2-1G']],['I-8',['L2-1H']],
   ['II-1',['L1-2C','L2-2A']],['II-2',['L1-2A','L1-2B','L2-2B']],['II-3',['L2-2C']],
   ['III-1',['L1-3A','L2-3A']],['III-2',['L1-3B','L1-3C','L2-3B']],['III-3',['L2-3C']],['IV-1',['L1-3E','L2-4A']],
@@ -150,7 +150,7 @@ function drawList0(){
   if(order==='path'){const m=modules(),used=new Set(),groups=[];
     for(const [ch,parts] of PATH){const segs=[];
       for(const pt of parts){const [k,lo,hi]=Array.isArray(pt)?pt:[pt,0,1e9];const eps=(m.get(k)||[]).filter(e=>{const n=epNo(e);return n>=lo&&n<=hi&&!used.has(e.id)});
-        if(!eps.length)continue;eps.forEach(e=>used.add(e.id));segs.push([k,eps,Array.isArray(pt)?' ('+String(lo).padStart(2,'0')+'–'+(hi>=99?'':String(hi).padStart(2,'0'))+')':''])}
+        if(!eps.length)continue;eps.forEach(e=>used.add(e.id));segs.push([k,eps,Array.isArray(pt)?' '+String(lo).padStart(2,'0')+'–'+String(hi).padStart(2,'0'):''])}
       if(segs.length)groups.push([ch,segs])}
     const rest=EPS.filter(e=>!used.has(e.id));if(rest.length){const r=new Map();rest.forEach(e=>{const k=modOf(e);if(!r.has(k))r.set(k,[]);r.get(k).push(e)});groups.push(['Other',[...r].map(([k,eps])=>[k,eps,''])])}
     const f=groups.some(([c])=>c===filt.path)?filt.path:'';
