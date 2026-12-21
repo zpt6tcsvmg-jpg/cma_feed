@@ -12,16 +12,16 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>serial</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Mon, 21 Dec 2026 21:39:03 +0900</lastBuildDate>
+  <lastBuildDate>Mon, 21 Dec 2026 22:07:40 +0900</lastBuildDate>
   <item>
-   <title>【S19】2次債券11 マートンモデルと富の移転</title>
+   <title>【S19】2次債券12 マートンモデルと富の移転</title>
    <guid isPermaLink="false">cma-L2-1C-11</guid>
-   <pubDate>Thu, 08 Jan 2026 23:00:00 +0900</pubDate>
+   <pubDate>Fri, 09 Jan 2026 00:00:00 +0900</pubDate>
    <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L2-1C-11.mp3" length="5111684" type="audio/mpeg"/>
    <itunes:duration>00:10:39</itunes:duration>
    <itunes:episodeType>full</itunes:episodeType>
    <itunes:season>19</itunes:season>
-   <itunes:episode>192</itunes:episode>
+   <itunes:episode>193</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
    <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L2-1C-11/transcript.html" type="text/html"/>
    <description><![CDATA[<p>範囲：資産のリスク上昇による株主への価値の移転と利害の対立、レバレッジとスプレッド、株式と負債の評価の落とし穴</p>
@@ -30,7 +30,7 @@
 <br>■ 例の答え<ul><li>額面を90億円に増やす：負債 約79.5億円（約5.1億円の増加）</li><li>利回り 約7.5%→約13.2%、スプレッド 約6.5%→約12.2%</li></ul>
 <br>■ 考える問題<ul><li>1年後に140億円か60億円へ入れ替え：確率 約0.513、株式 約30.5億円、負債 約69.5億円</li><li>約4.9億円が債権者から株主へ移る</li></ul>
 <br>■ 落とし穴<ul><li>株式はプットではなくコール。資産のボラティリティが上がると株式の価値は上がる</li><li>株式と負債で確率と割引の扱いを混ぜない。試験ではどちらもリスク中立確率と無リスク金利で評価する（合計が資産の価値に一致）</li></ul>
-<br>■ 参考<ul><li>【S19】2次債券10『構造型モデルとマートンモデル』</li><li>【S04】1次デリバティブ08『オプション価格の決定要因』</li></ul>
+<br>■ 参考<ul><li>【S19】2次債券11『構造型モデルとマートンモデル』</li><li>【S04】1次デリバティブ08『オプション価格の決定要因』</li></ul>
 <p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
 ]]></description>
    <content:encoded><![CDATA[<p>範囲：資産のリスク上昇による株主への価値の移転と利害の対立、レバレッジとスプレッド、株式と負債の評価の落とし穴</p>
@@ -39,19 +39,19 @@
 <br>■ 例の答え<ul><li>額面を90億円に増やす：負債 約79.5億円（約5.1億円の増加）</li><li>利回り 約7.5%→約13.2%、スプレッド 約6.5%→約12.2%</li></ul>
 <br>■ 考える問題<ul><li>1年後に140億円か60億円へ入れ替え：確率 約0.513、株式 約30.5億円、負債 約69.5億円</li><li>約4.9億円が債権者から株主へ移る</li></ul>
 <br>■ 落とし穴<ul><li>株式はプットではなくコール。資産のボラティリティが上がると株式の価値は上がる</li><li>株式と負債で確率と割引の扱いを混ぜない。試験ではどちらもリスク中立確率と無リスク金利で評価する（合計が資産の価値に一致）</li></ul>
-<br>■ 参考<ul><li>【S19】2次債券10『構造型モデルとマートンモデル』</li><li>【S04】1次デリバティブ08『オプション価格の決定要因』</li></ul>
+<br>■ 参考<ul><li>【S19】2次債券11『構造型モデルとマートンモデル』</li><li>【S04】1次デリバティブ08『オプション価格の決定要因』</li></ul>
 <p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
 ]]></content:encoded>
   </item>
   <item>
-   <title>【S19】2次債券10 構造型モデルとマートンモデル</title>
+   <title>【S19】2次債券11 構造型モデルとマートンモデル</title>
    <guid isPermaLink="false">cma-L2-1C-10</guid>
-   <pubDate>Thu, 08 Jan 2026 22:00:00 +0900</pubDate>
+   <pubDate>Thu, 08 Jan 2026 23:00:00 +0900</pubDate>
    <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L2-1C-10.mp3" length="5476563" type="audio/mpeg"/>
    <itunes:duration>00:11:25</itunes:duration>
    <itunes:episodeType>full</itunes:episodeType>
    <itunes:season>19</itunes:season>
-   <itunes:episode>191</itunes:episode>
+   <itunes:episode>192</itunes:episode>
    <itunes:explicit>false</itunes:explicit>
    <podcast:transcript url="https://zpt6tcsvmg-jpg.github.io/cma_feed/episodes/L2-1C-10/transcript.html" type="text/html"/>
    <description><![CDATA[<p>範囲：株式を資産のコール、負債を無リスク債引くプットとみる見方、1期間の二項による評価、プットの分の信用スプレッド</p>
