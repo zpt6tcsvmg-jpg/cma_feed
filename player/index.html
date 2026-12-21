@@ -103,7 +103,7 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='202612210543';
+const BUILD='202612210956';
 function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
 addEventListener('error',ev=>showErr(ev.message));
 /* if a newer version is on the site, load it, so a reopen never runs a stale copy */
@@ -120,12 +120,14 @@ let pos=store.get('cma.pos',{});
 /* tell iPhones this is media playback (ignores the silent switch) */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 
-// Study path: chapter -> modules, in listening order. L1-3D is reference material outside the chapters.
-const PATH=[['I-1',['L1-1A','L1-1B','L1-1E','L2-1A']],['I-2',['L1-1D','L2-1B']],['I-3',['L1-1C','L2-1C']],['I-4',['L2-1D']],
+// Study path (adopted Dec 21 2026): chapter -> parts in listening order.
+// A part is a module, or [module, first, last] for a range of its episodes. L1-3D is reference material outside the chapters.
+const PATH=[['I-1',[['L1-1A',1,14],'L1-1B','L1-1E','L2-1A']],['I-2',[['L1-1A',15,99],'L2-1B']],['I-3',['L1-1C','L1-1D','L2-1C']],['I-4',['L2-1D']],
   ['I-5',['L1-1F','L2-1E']],['I-6',['L1-1G','L2-1F']],['I-7',['L1-1H','L2-1G']],['I-8',['L2-1H']],
-  ['II-1',['L1-2C','L2-2A']],['II-2',['L1-2A','L2-2B']],['II-3',['L1-2B','L2-2C']],
-  ['III-1',['L1-3A','L2-3A']],['III-2',['L1-3B','L2-3B']],['III-3',['L1-3C','L2-3C']],['IV-1',['L1-3E','L2-4A']],
+  ['II-1',['L1-2C','L2-2A']],['II-2',['L1-2A','L1-2B','L2-2B']],['II-3',['L2-2C']],
+  ['III-1',['L1-3A','L2-3A']],['III-2',['L1-3B','L1-3C','L2-3B']],['III-3',['L2-3C']],['IV-1',['L1-3E','L2-4A']],
   ['Reference (L1-3D)',['L1-3D']]];
+const epNo=e=>parseInt(e.id.split('-')[2],10)||0;
 let order=store.get('cma.order','ep');
 const modOf=e=>e.id.split('-').slice(0,2).join('-');
 const modName=e=>e.title.replace(/^【S\d+】/,'').replace(/\d+\s.*$/,'').trim();
@@ -146,11 +148,14 @@ function drawList0(){
     setPick('All modules',[...m].map(([k,eps])=>[k,k+' · '+modName(eps[0])]),f);
     list.innerHTML=[...m].filter(([k])=>!f||k===f).map(([k,eps])=>modHead(k,eps,'gh')).join('');return}
   if(order==='path'){const m=modules(),used=new Set(),groups=[];
-    for(const [ch,mods] of PATH){const here=mods.filter(k=>m.has(k));if(!here.length)continue;here.forEach(k=>used.add(k));groups.push([ch,here])}
-    const rest=[...m.keys()].filter(k=>!used.has(k));if(rest.length)groups.push(['Other',rest]);
+    for(const [ch,parts] of PATH){const segs=[];
+      for(const pt of parts){const [k,lo,hi]=Array.isArray(pt)?pt:[pt,0,1e9];const eps=(m.get(k)||[]).filter(e=>{const n=epNo(e);return n>=lo&&n<=hi&&!used.has(e.id)});
+        if(!eps.length)continue;eps.forEach(e=>used.add(e.id));segs.push([k,eps,Array.isArray(pt)?' ('+String(lo).padStart(2,'0')+'–'+(hi>=99?'':String(hi).padStart(2,'0'))+')':''])}
+      if(segs.length)groups.push([ch,segs])}
+    const rest=EPS.filter(e=>!used.has(e.id));if(rest.length){const r=new Map();rest.forEach(e=>{const k=modOf(e);if(!r.has(k))r.set(k,[]);r.get(k).push(e)});groups.push(['Other',[...r].map(([k,eps])=>[k,eps,''])])}
     const f=groups.some(([c])=>c===filt.path)?filt.path:'';
-    setPick('All chapters',groups.map(([c,mods])=>[c,c+'  ('+mods.join(', ')+')']),f);
-    list.innerHTML=groups.filter(([c])=>!f||c===f).map(([c,mods])=>`<li class="gh">${esc(c)}</li>`+mods.map(k=>modHead(k,m.get(k),'gs')).join('')).join('');return}
+    setPick('All chapters',groups.map(([c,segs])=>[c,c+'  ('+segs.map(([k,,r])=>k+r).join(', ')+')']),f);
+    list.innerHTML=groups.filter(([c])=>!f||c===f).map(([c,segs])=>`<li class="gh">${esc(c)}</li>`+segs.map(([k,eps,r])=>`<li class="gs">${esc(k)}${esc(r)} · ${esc(modName(eps[0]))}</li>`+eps.map(item).join('')).join('')).join('');return}
   pick.hidden=true;
   list.innerHTML=EPS.map(item).join('');
 }
