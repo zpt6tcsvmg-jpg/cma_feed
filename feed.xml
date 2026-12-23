@@ -12,7 +12,7 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>serial</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Wed, 23 Dec 2026 22:47:21 +0900</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 22:58:08 +0900</lastBuildDate>
   <item>
    <title>【S19】2次債券12 マートンモデルと富の移転</title>
    <guid isPermaLink="false">cma-L2-1C-11</guid>
@@ -283,10 +283,10 @@
   </item>
   <item>
    <title>【S01】1次投資理論14 ベータと市場モデル</title>
-   <guid isPermaLink="false">cma-L1-1A-14</guid>
+   <guid isPermaLink="false">cma-L1-1A-14-2</guid>
    <pubDate>Thu, 01 Jan 2026 13:00:00 +0900</pubDate>
-   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1A-14.mp3" length="8294026" type="audio/mpeg"/>
-   <itunes:duration>00:17:17</itunes:duration>
+   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1A-14-2.mp3" length="9531812" type="audio/mpeg"/>
+   <itunes:duration>00:19:51</itunes:duration>
    <itunes:episodeType>full</itunes:episodeType>
    <itunes:season>1</itunes:season>
    <itunes:episode>14</itunes:episode>
@@ -295,19 +295,19 @@
    <description><![CDATA[<p>範囲：市場モデル、リスクの系統的部分と固有部分への分解、決定係数、ポートフォリオのベータ、2銘柄の共分散の簡略化</p>
 ■ 設定<ul><li>市場の標準偏差15%（分散は15の2乗で225。単位は%の2乗）</li><li>前回の例題の株：ベータ1.2、標準偏差30%</li></ul>
 <br>■ 式<ul><li>ベータ ＝ 共分散 ÷ 市場の分散 ＝ 相関係数 × 株の標準偏差 ÷ 市場の標準偏差</li><li>株の分散 ＝ ベータ^2 × 市場の分散 ＋ 残差の分散</li><li>決定係数 ＝ システマティック・リスクの分散 ÷ 株全体の分散 ＝ 相関係数^2</li></ul>
-<br>■ 例の答え<ul><li>システマティック 1.44 × 225 ＝ 324（18%）、全体 900、固有 576（24%）</li><li>決定係数 36%、相関係数0.6</li></ul>
+<br>■ 例の答え<ul><li>システマティック 1.2^2 × 225 ＝ 324（18%）、全体 900、固有 576（24%）</li><li>決定係数 36%、相関係数0.6</li></ul>
 <br>■ 考える問題<ul><li>前回の標準偏差40%、ベータ0.5の株：システマティック 約56（7.5%）、全体 1600</li><li>固有 約1540、決定係数 約3.5%</li></ul>
 <br>■ 落とし穴<ul><li>足すのは分散。標準偏差どうしを足しても全体の標準偏差にならない（18 ＋ 24は30にならない）</li><li>ポートフォリオのベータは加重平均（1.2に6割、0.5に4割で0.92）</li><li>残差どうしが無関係なら、二つの株の共分散 ＝ 二つのベータ × 市場の分散（1.2 × 0.5 × 225 ＝ 135）</li></ul>
-<br>■ 参考<ul><li>【S01】1次投資理論05『共分散と相関係数』</li><li>【S01】1次投資理論06『2資産ポートフォリオのリスク』</li></ul>
+<br>■ 参考<ul><li>【S01】1次投資理論05『共分散と相関係数』</li><li>【S01】1次投資理論06『2資産ポートフォリオのリスク』</li><li>【S01】1次投資理論07『分散投資の効果』</li></ul>
 <p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
 ]]></description>
    <content:encoded><![CDATA[<p>範囲：市場モデル、リスクの系統的部分と固有部分への分解、決定係数、ポートフォリオのベータ、2銘柄の共分散の簡略化</p>
 ■ 設定<ul><li>市場の標準偏差15%（分散は15の2乗で225。単位は%の2乗）</li><li>前回の例題の株：ベータ1.2、標準偏差30%</li></ul>
 <br>■ 式<ul><li>ベータ ＝ 共分散 ÷ 市場の分散 ＝ 相関係数 × 株の標準偏差 ÷ 市場の標準偏差</li><li>株の分散 ＝ ベータ^2 × 市場の分散 ＋ 残差の分散</li><li>決定係数 ＝ システマティック・リスクの分散 ÷ 株全体の分散 ＝ 相関係数^2</li></ul>
-<br>■ 例の答え<ul><li>システマティック 1.44 × 225 ＝ 324（18%）、全体 900、固有 576（24%）</li><li>決定係数 36%、相関係数0.6</li></ul>
+<br>■ 例の答え<ul><li>システマティック 1.2^2 × 225 ＝ 324（18%）、全体 900、固有 576（24%）</li><li>決定係数 36%、相関係数0.6</li></ul>
 <br>■ 考える問題<ul><li>前回の標準偏差40%、ベータ0.5の株：システマティック 約56（7.5%）、全体 1600</li><li>固有 約1540、決定係数 約3.5%</li></ul>
 <br>■ 落とし穴<ul><li>足すのは分散。標準偏差どうしを足しても全体の標準偏差にならない（18 ＋ 24は30にならない）</li><li>ポートフォリオのベータは加重平均（1.2に6割、0.5に4割で0.92）</li><li>残差どうしが無関係なら、二つの株の共分散 ＝ 二つのベータ × 市場の分散（1.2 × 0.5 × 225 ＝ 135）</li></ul>
-<br>■ 参考<ul><li>【S01】1次投資理論05『共分散と相関係数』</li><li>【S01】1次投資理論06『2資産ポートフォリオのリスク』</li></ul>
+<br>■ 参考<ul><li>【S01】1次投資理論05『共分散と相関係数』</li><li>【S01】1次投資理論06『2資産ポートフォリオのリスク』</li><li>【S01】1次投資理論07『分散投資の効果』</li></ul>
 <p><br>AIが作成し、音声合成で読み上げた学習用の講義です。用語や式、細かな扱いは協会の通信教育テキストで確認してください。</p>
 ]]></content:encoded>
   </item>
