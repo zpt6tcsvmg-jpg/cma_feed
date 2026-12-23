@@ -12,7 +12,7 @@
   <itunes:explicit>false</itunes:explicit>
   <itunes:type>serial</itunes:type>
   <itunes:block>Yes</itunes:block>
-  <lastBuildDate>Tue, 22 Dec 2026 01:53:03 +0900</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 09:31:01 +0900</lastBuildDate>
   <item>
    <title>【S19】2次債券12 マートンモデルと富の移転</title>
    <guid isPermaLink="false">cma-L2-1C-11</guid>
@@ -283,10 +283,10 @@
   </item>
   <item>
    <title>【S01】1次投資理論11 無リスク資産と資本配分線</title>
-   <guid isPermaLink="false">cma-L1-1A-11</guid>
+   <guid isPermaLink="false">cma-L1-1A-11-2</guid>
    <pubDate>Thu, 01 Jan 2026 10:00:00 +0900</pubDate>
-   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1A-11.mp3" length="8155054" type="audio/mpeg"/>
-   <itunes:duration>00:16:59</itunes:duration>
+   <enclosure url="https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1A-11-2.mp3" length="7638875" type="audio/mpeg"/>
+   <itunes:duration>00:15:55</itunes:duration>
    <itunes:episodeType>full</itunes:episodeType>
    <itunes:season>1</itunes:season>
    <itunes:episode>11</itunes:episode>

@@ -325,11 +325,11 @@
  },
  {
   "id": "L1-1A-11",
-  "audio_url": "https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1A-11.mp3",
-  "size": 8155054,
-  "duration": 1019,
+  "audio_url": "https://github.com/zpt6tcsvmg-jpg/cma_feed/releases/download/audio-cma/L1-1A-11-2.mp3",
+  "size": 7638875,
+  "duration": 955,
   "transcript": "html",
-  "sha": "e8ace9349886d233",
+  "sha": "d34022925bd17439",
   "voice": "ja-JP-Chirp3-HD-Schedar",
   "rate": 0.95,
   "settings": {
