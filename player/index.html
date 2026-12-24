@@ -51,17 +51,17 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 #toTop.show{opacity:1;pointer-events:auto}
 #toTop svg{width:22px;height:22px}
 .fab{position:fixed;bottom:150px;z-index:15;height:48px;border-radius:24px;border:1px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:0 4px 16px #0003;display:flex;align-items:center;gap:8px;cursor:pointer}
-#cardsBtn{left:max(16px,env(safe-area-inset-left));padding:0 16px;font-weight:600;font-size:14px}
-#cardsBtn svg{width:18px;height:18px}
+#cardsBtn{left:max(16px,env(safe-area-inset-left));width:48px;padding:0;justify-content:center}
+#cardsBtn svg{width:22px;height:22px}
 body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
-#cards{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:150px;height:min(255px,36vh);z-index:16;max-width:780px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 20px #0002;display:flex;flex-direction:column;overflow:hidden}
+#cards{position:fixed;left:0;right:0;bottom:150px;height:min(255px,36vh);z-index:16;background:var(--panel);border:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 20px #0002;display:flex;flex-direction:column;overflow:hidden}
 #cards[hidden]{display:none}
-#cards .ch{display:flex;align-items:center;justify-content:space-between;padding:0 2px 0 6px;border-bottom:1px solid var(--line)}
+#cards .ch{display:flex;align-items:center;justify-content:space-between;padding:0 max(2px,env(safe-area-inset-right)) 0 max(6px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
 #cards .ch button{min-height:44px;border:0;background:none;cursor:pointer}
 #cList{display:flex;align-items:center;gap:6px;color:var(--mag);font-weight:600;font-size:13px;padding:0 8px}
 #cList svg,#cClose svg{width:18px;height:18px}
 #cClose{width:44px;display:grid;place-items:center}
-#cards .cb{flex:1;display:flex;min-height:0}
+#cards .cb{flex:1;display:flex;min-height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 #cIdx{flex:0 0 88px;list-style:none;margin:0;padding:0;overflow-y:auto;border-right:1px solid var(--line);background:var(--bg)}
 #cIdx button{width:100%;min-height:60px;border:0;border-bottom:1px solid var(--line);border-left:3px solid transparent;background:transparent;text-align:left;padding:7px 6px;display:grid;gap:2px;cursor:pointer;line-height:1.35}
 #cIdx button[aria-current=true]{border-left-color:var(--mag);background:var(--panel)}
@@ -124,7 +124,7 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 <section id="tx" aria-label="Transcript"></section>
 </main>
 
-<button id="cardsBtn" class="fab" type="button" aria-expanded="false" aria-controls="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>カード</button>
+<button id="cardsBtn" class="fab" type="button" aria-expanded="false" aria-controls="cards" aria-label="Formula cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg></button>
 <section id="cards" hidden aria-label="Formula cards">
   <div class="ch">
     <button id="cList" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>一覧</span></button>
@@ -153,7 +153,7 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='202612241304';
+const BUILD='202612241305';
 function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
 addEventListener('error',ev=>showErr(ev.message));
 /* if a newer version is on the site, load it, so a reopen never runs a stale copy */
