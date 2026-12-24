@@ -60,7 +60,12 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 #cards .ch button{min-height:44px;border:0;background:none;cursor:pointer}
 #cList{display:flex;align-items:center;gap:6px;color:var(--mag);font-weight:600;font-size:13px;padding:0 8px}
 #cList svg,#cClose svg{width:18px;height:18px}
-#cClose{width:44px;display:grid;place-items:center}
+#cClose,#cTall{width:44px;display:grid;place-items:center}
+#cTall svg{width:20px;height:20px;transition:transform .2s}
+#cards.tall{height:min(510px,72vh)}
+#cards.tall #cTall svg{transform:rotate(180deg)}
+#cMod{min-height:36px;max-width:55%;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;padding:0 6px}
+#cards .ch{gap:4px}
 #cards .cb{flex:1;display:flex;min-height:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 #cIdx{flex:0 0 88px;list-style:none;margin:0;padding:0;overflow-y:auto;border-right:1px solid var(--line);background:var(--bg)}
 #cIdx button{width:100%;min-height:60px;border:0;border-bottom:1px solid var(--line);border-left:3px solid transparent;background:transparent;text-align:left;padding:7px 6px;display:grid;gap:2px;cursor:pointer;line-height:1.35}
@@ -128,6 +133,9 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 <section id="cards" hidden aria-label="Formula cards">
   <div class="ch">
     <button id="cList" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>一覧</span></button>
+    <select id="cMod" aria-label="Show cards from" hidden></select>
+    <span style="flex:1"></span>
+    <button id="cTall" type="button" aria-expanded="false" aria-label="Make the cards panel taller"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"/></svg></button>
     <button id="cClose" type="button" aria-label="Close cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="cb"><ul id="cIdx"></ul><div id="cCard" aria-live="polite"></div></div>
@@ -153,7 +161,7 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='202612241305';
+const BUILD='202612241316';
 function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
 addEventListener('error',ev=>showErr(ev.message));
 /* if a newer version is on the site, load it, so a reopen never runs a stale copy */
@@ -249,7 +257,7 @@ seek.addEventListener('change',()=>{au.currentTime=+seek.value});
 list.addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(!b)return;load(b.dataset.id,true);$('epsbox').open=false;window.scrollTo({top:0})});
 tx.addEventListener('click',ev=>{const p=ev.target.closest('[data-i]');if(!p||!cur||!cur.cues)return;au.currentTime=cur.cues[+p.dataset.i][0];if(au.paused)doPlay();userScrollAt=0});
 /* Formula cards: a panel over the controls. Cards come from cards/<episode-id>.json; episodes without a file are skipped. */
-let cardsOpen=false,CARDS=null,cSel=store.get('cma.card',null),cBack=false,cSym=false,katexP=null;
+let cardsOpen=false,CARDS=null,cSel=store.get('cma.card',null),cBack=false,cSym=false,katexP=null,cTall=false,cMod='',cFor=undefined;
 function needKatex(){if(window.katex)return Promise.resolve();if(katexP)return katexP;
   const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';document.head.appendChild(css);
   katexP=new Promise(res=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';sc.onload=res;sc.onerror=res;document.head.appendChild(sc)});return katexP}
@@ -261,8 +269,18 @@ async function loadCards(){
   const got=await Promise.all(EPS.map(e=>fetch('../cards/'+e.id+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>(Array.isArray(a)?a:[a]).filter(c=>c&&c.equation).map((c,i)=>({...c,key:e.id+'#'+i,ep:e}))) ));
   const order=[...EPS].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).map(e=>e.id);
   CARDS=got.flat().sort((a,b)=>order.indexOf(a.ep.id)-order.indexOf(b.ep.id)||a.key.localeCompare(b.key));return CARDS}
-function drawIdx(){const ul=$('cIdx');
-  ul.innerHTML=CARDS.length?CARDS.map(c=>`<li><button type="button" data-k="${esc(c.key)}" aria-current="${c.key===cSel}"><span class="ci">${esc(c.ep.id)}</span><span class="ct">${mtext(c.topic)}</span><span class="cd">${mtext(c.description)}</span></button></li>`).join(''):'<li class="empty" style="padding:10px;font-size:13px">No cards yet.</li>'}
+const homeMod=()=>cur?modOf(cur):'';
+function shown(){const m=cTall?cMod:homeMod();if(!m)return CARDS;const f=CARDS.filter(c=>modOf(c.ep)===m);return f.length||cTall?f:CARDS}
+function drawMods(){const sel=$('cMod'),mods=[...new Set(CARDS.map(c=>modOf(c.ep)))],h=homeMod();if(h&&!mods.includes(h))mods.unshift(h);
+  sel.innerHTML=mods.map(m=>{const e=EPS.find(x=>modOf(x)===m);return `<option value="${esc(m)}">${esc(m)}${e?' '+esc(modName(e)):''}</option>`}).join('')+'<option value="">すべて</option>';sel.value=cMod}
+function defaultCard(){ // nearest earlier episode in this module that has cards, else this episode's, else the first shown
+  if(!cur)return (CARDS[0]||{}).key||null;const m=modOf(cur),n=epNo(cur),inMod=CARDS.filter(c=>modOf(c.ep)===m);
+  const earlier=inMod.filter(c=>epNo(c.ep)<n);if(earlier.length){const best=Math.max(...earlier.map(c=>epNo(c.ep)));return earlier.find(c=>epNo(c.ep)===best).key}
+  const same=inMod.find(c=>c.ep.id===cur.id)||inMod[0];return (same||CARDS[0]||{}).key||null}
+function drawIdx(){const ul=$('cIdx'),list=shown();
+  ul.innerHTML=list.length?list.map(c=>`<li><button type="button" data-k="${esc(c.key)}" aria-current="${c.key===cSel}"><span class="ci">${esc(c.ep.id)}</span><span class="ct">${mtext(c.topic)}</span><span class="cd">${mtext(c.description)}</span></button></li>`).join(''):'<li class="empty" style="padding:10px;font-size:13px">No cards for this module yet.</li>';
+  const on=ul.querySelector('[aria-current=true]');if(on)on.scrollIntoView({block:'nearest'})}
+function setTall(t){cTall=t;$('cards').classList.toggle('tall',t);$('cTall').setAttribute('aria-expanded',String(t));$('cTall').setAttribute('aria-label',t?'Make the cards panel shorter':'Make the cards panel taller');$('cMod').hidden=!t;if(t){cMod=homeMod();drawMods()}placeTop();drawIdx()}
 function drawCard(){const c=CARDS.find(x=>x.key===cSel),box=$('cCard');
   if(!c){box.innerHTML='<p class="empty">Pick a card from the list.</p>';return}
   const ep=`<span class="ep">${esc(c.ep.id)} ${esc(c.ep.title.replace(/^【[^】]*】\s*/,''))}</span>`;
@@ -279,13 +297,15 @@ async function openCards(){
   cardsOpen=true;document.body.classList.add('cards-open');$('cards').hidden=false;$('cardsBtn').setAttribute('aria-expanded','true');placeTop();
   $('cCard').innerHTML='<p class="empty">Loading cards…</p>';$('cIdx').innerHTML='';
   await Promise.all([needKatex(),loadCards()]);
-  if(!CARDS.some(c=>c.key===cSel)){const mine=cur&&CARDS.find(c=>c.ep.id===cur.id);cSel=(mine||CARDS[0]||{}).key||null}
-  else if(cur){const mine=CARDS.find(c=>c.ep.id===cur.id);if(mine&&!CARDS.find(c=>c.key===cSel&&c.ep.id===cur.id))cSel=mine.key}
-  setWide(!CARDS.length?true:false);drawIdx();drawCard();$('cClose').focus({preventScroll:true})}
+  const now=cur?cur.id:null;if(cFor!==now||!CARDS.some(c=>c.key===cSel)){cSel=defaultCard();cBack=false;cSym=false;cFor=now}
+  if(cTall){cMod=homeMod();drawMods()}
+  setWide(!CARDS.length);drawIdx();drawCard();$('cClose').focus({preventScroll:true})}
 function closeCards(){cardsOpen=false;document.body.classList.remove('cards-open');$('cards').hidden=true;$('cardsBtn').setAttribute('aria-expanded','false');placeTop();$('cardsBtn').focus({preventScroll:true})}
 $('cardsBtn').addEventListener('click',openCards);
 $('cClose').addEventListener('click',closeCards);
 $('cList').addEventListener('click',()=>setWide(!$('cards').classList.contains('wide')));
+$('cTall').addEventListener('click',()=>setTall(!cTall));
+$('cMod').addEventListener('change',()=>{cMod=$('cMod').value;setWide(true);drawIdx()});
 $('cIdx').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b)return;cSel=b.dataset.k;store.set('cma.card',cSel);cBack=false;cSym=false;setWide(false);drawIdx();drawCard()});
 $('cCard').addEventListener('click',ev=>{if(ev.target.closest('[data-sym]')){cSym=!cSym;drawCard();return}if(!ev.target.closest('[data-flip]'))return;cBack=!cBack;drawCard()});
 /* back-to-top button: shows once you scroll down; following the transcript waits 30 s so you can use the top of the page */
