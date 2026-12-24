@@ -79,6 +79,7 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 #cCard .sym .k{color:var(--ink);margin-right:8px;white-space:nowrap}
 #cCard .hint{font-size:12px;color:var(--mag);font-weight:600}
 #cCard .bk{align-self:flex-start;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--panel);font-size:12px;font-weight:600;color:var(--mag);cursor:pointer}
+#cCard .xh{margin:0;font-size:14px;font-weight:700}
 #cCard ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
 #cCard ol li{counter-increment:s;display:flex;gap:8px;font-size:13px;line-height:1.7}
 #cCard ol li::before{content:counter(s);flex:0 0 20px;height:20px;margin-top:2px;border-radius:10px;background:var(--sea);font-size:11px;font-weight:700;display:grid;place-items:center}
@@ -149,7 +150,7 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='202612241256';
+const BUILD='202612241259';
 function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
 addEventListener('error',ev=>showErr(ev.message));
 /* if a newer version is on the site, load it, so a reopen never runs a stale copy */
@@ -264,9 +265,10 @@ function drawCard(){const c=CARDS.find(x=>x.key===cSel),box=$('cCard');
   const ep=`<span class="ep">${esc(c.ep.id)} ${esc(c.ep.title.replace(/^【[^】]*】\s*/,''))}</span>`;
   if(!cBack){
     const sym=(c.symbols||[]).map(s=>`<li><span class="k">${tex(s.latex)}</span>${mtext(s.meaning)}</li>`).join('');
-    box.innerHTML=ep+`<button type="button" class="face" data-flip aria-label="Show the reasoning"><div class="eq">${tex(c.equation,true)}</div>${sym?`<ul class="sym">${sym}</ul>`:''}<span class="hint">タップで理由を表示</span></button>`;
+    box.innerHTML=ep+`<button type="button" class="face" data-flip aria-label="Show the explanation"><div class="eq">${tex(c.equation,true)}</div>${sym?`<ul class="sym">${sym}</ul>`:''}<span class="hint">タップで解説を表示</span></button>`;
   }else{
-    box.innerHTML=ep+`<button type="button" class="bk" data-flip>‹ 式に戻る</button><ol>${(c.steps||[]).map(t=>`<li><span>${mtext(t)}</span></li>`).join('')}</ol>${c.builds_on?`<div class="bo">前提：${mtext(c.builds_on)}</div>`:''}`;
+    const ex=c.explanation!=null?c.explanation:c.steps;const exl=Array.isArray(ex)?ex:String(ex||'').split(/\n+/).filter(Boolean);
+    box.innerHTML=ep+`<button type="button" class="bk" data-flip>‹ 式に戻る</button><h3 class="xh">解説</h3><ol>${exl.map(t=>`<li><span>${mtext(t)}</span></li>`).join('')}</ol>${c.builds_on?`<div class="bo">前提：${mtext(c.builds_on)}</div>`:''}`;
   }
   box.scrollTop=0}
 function setWide(w){$('cards').classList.toggle('wide',w);$('cList').setAttribute('aria-expanded',String(w));$('cList').querySelector('span').textContent=w?'一覧を閉じる':'一覧'}
