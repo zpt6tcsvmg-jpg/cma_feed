@@ -75,9 +75,8 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 #cCard .ep{font-size:11px;font-weight:600;color:var(--dim)}
 #cCard .face{flex:1 0 auto;min-height:150px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;cursor:pointer;width:100%}
 #cCard .eq{font-size:17px;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
-#cCard .sym{margin:0;font-size:12px;color:var(--dim);line-height:1.6;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left}
-#cCard .sym dt{text-align:right;color:var(--ink)}
-#cCard .sym dd{margin:0}
+#cCard .sym{margin:0;padding:0;list-style:none;font-size:12px;color:var(--dim);line-height:1.6;display:grid;gap:3px;text-align:left;align-self:stretch;padding:0 4px}
+#cCard .sym .k{color:var(--ink);margin-right:8px;white-space:nowrap}
 #cCard .hint{font-size:12px;color:var(--mag);font-weight:600}
 #cCard .bk{align-self:flex-start;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--panel);font-size:12px;font-weight:600;color:var(--mag);cursor:pointer}
 #cCard ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
@@ -150,7 +149,7 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='202612241254';
+const BUILD='202612241255';
 function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
 addEventListener('error',ev=>showErr(ev.message));
 /* if a newer version is on the site, load it, so a reopen never runs a stale copy */
@@ -264,8 +263,8 @@ function drawCard(){const c=CARDS.find(x=>x.key===cSel),box=$('cCard');
   if(!c){box.innerHTML='<p class="empty">Pick a card from the list.</p>';return}
   const ep=`<span class="ep">${esc(c.ep.id)} ${esc(c.ep.title.replace(/^【[^】]*】\s*/,''))}</span>`;
   if(!cBack){
-    const sym=(c.symbols||[]).map(s=>`<dt>${tex(s.latex)}</dt><dd>${mtext(s.meaning)}</dd>`).join('');
-    box.innerHTML=ep+`<button type="button" class="face" data-flip aria-label="Show the reasoning"><div class="eq">${tex(c.equation,true)}</div>${sym?`<dl class="sym">${sym}</dl>`:''}<span class="hint">タップで理由を表示</span></button>`;
+    const sym=(c.symbols||[]).map(s=>`<li><span class="k">${tex(s.latex)}</span>${mtext(s.meaning)}</li>`).join('');
+    box.innerHTML=ep+`<button type="button" class="face" data-flip aria-label="Show the reasoning"><div class="eq">${tex(c.equation,true)}</div>${sym?`<ul class="sym">${sym}</ul>`:''}<span class="hint">タップで理由を表示</span></button>`;
   }else{
     box.innerHTML=ep+`<button type="button" class="bk" data-flip>‹ 式に戻る</button><ol>${(c.steps||[]).map(t=>`<li><span>${mtext(t)}</span></li>`).join('')}</ol>${c.builds_on?`<div class="bo">前提：${mtext(c.builds_on)}</div>`:''}`;
   }
