@@ -54,7 +54,7 @@ details.eps summary{min-height:48px;display:flex;align-items:center;font-weight:
 #cardsBtn{left:max(16px,env(safe-area-inset-left));padding:0 16px;font-weight:600;font-size:14px}
 #cardsBtn svg{width:18px;height:18px}
 body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
-#cards{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:150px;height:min(340px,46vh);z-index:16;max-width:780px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 20px #0002;display:flex;flex-direction:column;overflow:hidden}
+#cards{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:150px;height:min(255px,36vh);z-index:16;max-width:780px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 20px #0002;display:flex;flex-direction:column;overflow:hidden}
 #cards[hidden]{display:none}
 #cards .ch{display:flex;align-items:center;justify-content:space-between;padding:0 2px 0 6px;border-bottom:1px solid var(--line)}
 #cards .ch button{min-height:44px;border:0;background:none;cursor:pointer}
@@ -71,13 +71,16 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 #cards.wide #cIdx{flex:1;border-right:0}
 #cards.wide #cIdx .cd{display:block}
 #cards.wide #cCard{display:none}
-#cCard{flex:1;overflow-y:auto;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+#cCard{flex:1;overflow-y:auto;padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px}
 #cCard .ep{font-size:11px;font-weight:600;color:var(--dim)}
-#cCard .face{flex:1 0 auto;min-height:150px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;cursor:pointer;width:100%}
+#cCard .face{flex:1 0 auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;text-align:center;cursor:pointer;width:100%}
+#cCard .face .row2{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+#cCard .symt,#cCard .hint{min-height:34px;padding:0 10px;border-radius:17px;border:0;background:none;font-size:12px;font-weight:600;cursor:pointer}
+#cCard .symt{color:var(--dim);border:1px solid var(--line)}
 #cCard .eq{font-size:17px;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0}
 #cCard .sym{margin:0;padding:0;list-style:none;font-size:12px;color:var(--dim);line-height:1.6;display:grid;gap:3px;text-align:left;align-self:stretch;padding:0 4px}
 #cCard .sym .k{color:var(--ink);margin-right:8px;white-space:nowrap}
-#cCard .hint{font-size:12px;color:var(--mag);font-weight:600}
+#cCard .hint{color:var(--mag)}
 #cCard .bk{align-self:flex-start;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--panel);font-size:12px;font-weight:600;color:var(--mag);cursor:pointer}
 #cCard .xh{margin:0;font-size:14px;font-weight:700}
 #cCard ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
@@ -150,7 +153,7 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='202612241259';
+const BUILD='202612241304';
 function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
 addEventListener('error',ev=>showErr(ev.message));
 /* if a newer version is on the site, load it, so a reopen never runs a stale copy */
@@ -246,7 +249,7 @@ seek.addEventListener('change',()=>{au.currentTime=+seek.value});
 list.addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(!b)return;load(b.dataset.id,true);$('epsbox').open=false;window.scrollTo({top:0})});
 tx.addEventListener('click',ev=>{const p=ev.target.closest('[data-i]');if(!p||!cur||!cur.cues)return;au.currentTime=cur.cues[+p.dataset.i][0];if(au.paused)doPlay();userScrollAt=0});
 /* Formula cards: a panel over the controls. Cards come from cards/<episode-id>.json; episodes without a file are skipped. */
-let cardsOpen=false,CARDS=null,cSel=store.get('cma.card',null),cBack=false,katexP=null;
+let cardsOpen=false,CARDS=null,cSel=store.get('cma.card',null),cBack=false,cSym=false,katexP=null;
 function needKatex(){if(window.katex)return Promise.resolve();if(katexP)return katexP;
   const css=document.createElement('link');css.rel='stylesheet';css.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';document.head.appendChild(css);
   katexP=new Promise(res=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';sc.onload=res;sc.onerror=res;document.head.appendChild(sc)});return katexP}
@@ -265,7 +268,7 @@ function drawCard(){const c=CARDS.find(x=>x.key===cSel),box=$('cCard');
   const ep=`<span class="ep">${esc(c.ep.id)} ${esc(c.ep.title.replace(/^【[^】]*】\s*/,''))}</span>`;
   if(!cBack){
     const sym=(c.symbols||[]).map(s=>`<li><span class="k">${tex(s.latex)}</span>${mtext(s.meaning)}</li>`).join('');
-    box.innerHTML=ep+`<button type="button" class="face" data-flip aria-label="Show the explanation"><div class="eq">${tex(c.equation,true)}</div>${sym?`<ul class="sym">${sym}</ul>`:''}<span class="hint">タップで解説を表示</span></button>`;
+    box.innerHTML=ep+`<div class="face" data-flip><div class="eq">${tex(c.equation,true)}</div>${sym&&cSym?`<ul class="sym">${sym}</ul>`:''}<div class="row2">${sym?`<button type="button" class="symt" data-sym aria-expanded="${cSym}">記号 ${cSym?'▴':'▾'}</button>`:''}<button type="button" class="hint" data-flip>タップで解説を表示</button></div></div>`;
   }else{
     const ex=c.explanation!=null?c.explanation:c.steps;const exl=Array.isArray(ex)?ex:String(ex||'').split(/\n+/).filter(Boolean);
     box.innerHTML=ep+`<button type="button" class="bk" data-flip>‹ 式に戻る</button><h3 class="xh">解説</h3><ol>${exl.map(t=>`<li><span>${mtext(t)}</span></li>`).join('')}</ol>${c.builds_on?`<div class="bo">前提：${mtext(c.builds_on)}</div>`:''}`;
@@ -283,8 +286,8 @@ function closeCards(){cardsOpen=false;document.body.classList.remove('cards-open
 $('cardsBtn').addEventListener('click',openCards);
 $('cClose').addEventListener('click',closeCards);
 $('cList').addEventListener('click',()=>setWide(!$('cards').classList.contains('wide')));
-$('cIdx').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b)return;cSel=b.dataset.k;store.set('cma.card',cSel);cBack=false;setWide(false);drawIdx();drawCard()});
-$('cCard').addEventListener('click',ev=>{if(!ev.target.closest('[data-flip]'))return;cBack=!cBack;drawCard()});
+$('cIdx').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b)return;cSel=b.dataset.k;store.set('cma.card',cSel);cBack=false;cSym=false;setWide(false);drawIdx();drawCard()});
+$('cCard').addEventListener('click',ev=>{if(ev.target.closest('[data-sym]')){cSym=!cSym;drawCard();return}if(!ev.target.closest('[data-flip]'))return;cBack=!cBack;drawCard()});
 /* back-to-top button: shows once you scroll down; following the transcript waits 30 s so you can use the top of the page */
 const toTop=$('toTop');
 function placeTop(){const bh=$('bar').getBoundingClientRect().height;toTop.style.bottom=$('cardsBtn').style.bottom=(bh+12)+'px';$('cards').style.bottom=bh+'px';
