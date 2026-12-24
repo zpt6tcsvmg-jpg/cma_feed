@@ -149,7 +149,7 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='202612241255';
+const BUILD='202612241256';
 function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
 addEventListener('error',ev=>showErr(ev.message));
 /* if a newer version is on the site, load it, so a reopen never runs a stale copy */
@@ -288,6 +288,7 @@ const toTop=$('toTop');
 function placeTop(){const bh=$('bar').getBoundingClientRect().height;toTop.style.bottom=$('cardsBtn').style.bottom=(bh+12)+'px';$('cards').style.bottom=bh+'px';
   document.querySelector('main').style.paddingBottom=`calc(${200+(cardsOpen?$('cards').offsetHeight:0)}px + env(safe-area-inset-bottom))`;toTop.classList.toggle('show',scrollY>400)}
 addEventListener('scroll',placeTop,{passive:true});addEventListener('resize',placeTop);placeTop();
+if(window.ResizeObserver)new ResizeObserver(placeTop).observe($('bar'));
 toTop.addEventListener('click',()=>{userScrollAt=Date.now()+25000;window.scrollTo({top:0,behavior:'smooth'})});
 ['wheel','touchmove'].forEach(t=>addEventListener(t,()=>{userScrollAt=Date.now()},{passive:true}));
 
