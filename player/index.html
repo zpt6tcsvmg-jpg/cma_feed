@@ -161,7 +161,7 @@ body.cards-open #cardsBtn,body.cards-open #toTop{opacity:0;pointer-events:none}
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='202612241316';
+const BUILD='202612250247';
 function showErr(err){try{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong ('+(err&&err.message||err)+'). Close and reopen the app.'}catch(e){}}
 addEventListener('error',ev=>showErr(ev.message));
 /* if a newer version is on the site, load it, so a reopen never runs a stale copy */
@@ -231,14 +231,16 @@ async function load(id,autoplay){
   if(cur&&!au.paused)au.pause();
   cur=e;store.set('cma.last',id);drawList();if(e.cues)drawTranscript(e);else{head.innerHTML=`<h2>${esc(e.title)}</h2>`;tx.innerHTML=''}
   $('now').textContent=e.title;$('dur').textContent=fmt(e.dur);seek.max=e.dur;seek.disabled=false;
-  msg.textContent='Loading audio…';
+  msg.textContent='Loading audio…';pendingSeek=null;
   const start=pos[id]>5&&pos[id]<e.dur-10?pos[id]:0;
   let src=e.src;
   if(Array.isArray(src)){const ok=src.find(([u,t])=>au.canPlayType(t));if(!ok){msg.textContent='This phone can\'t play this format.';return}src=ok[0]}
   au.src=src;au.playbackRate=speeds[sp];
   setMeta();
   if(autoplay)doPlay(); // start inside the tap, as iPhones require
-  const ready=()=>{if(cur!==e)return;if(start)try{au.currentTime=start}catch(x){}au.playbackRate=speeds[sp];msg.textContent='';tick()};
+  // iPhones often load nothing until play is pressed, so a tap on the transcript can come before the audio is ready:
+  // keep that tap's position and apply it once the audio is ready, instead of the saved resume point.
+  const ready=()=>{if(cur!==e)return;const want=pendingSeek!=null?pendingSeek:start;pendingSeek=null;if(want)try{au.currentTime=want}catch(x){}au.playbackRate=speeds[sp];msg.textContent='';tick()};
   if(au.readyState>=1)ready();else au.addEventListener('loadedmetadata',ready,{once:true});
   if(!e.cues){try{const r=await fetch(e.vtt);e.cues=parseVtt(await r.text())}catch(err){e.cues=[]}if(cur===e){drawTranscript(e);tick()}}
 }
@@ -247,15 +249,19 @@ function doPlay(){
   const p=au.play();if(p&&p.catch)p.catch(err=>{msg.textContent='Tap play to start ('+(err&&err.name||'blocked')+').';setIcon()});
 }
 playBtn.addEventListener('click',()=>{if(!cur)return;au.paused?doPlay():au.pause()});
-$('back').addEventListener('click',()=>{au.currentTime=Math.max(0,au.currentTime-15)});
-$('fwd').addEventListener('click',()=>{au.currentTime=Math.min(au.duration||1e9,au.currentTime+30)});
+let pendingSeek=null;
+const nowT=()=>pendingSeek!=null?pendingSeek:(au.currentTime||0);
+function seekTo(t){t=Math.max(0,Math.min(t,(au.duration||cur&&cur.dur||1e9)-0.25));
+  if(au.readyState>=1){try{au.currentTime=t;pendingSeek=null}catch(e){pendingSeek=t}}else pendingSeek=t;tick()}
+$('back').addEventListener('click',()=>seekTo(nowT()-15));
+$('fwd').addEventListener('click',()=>seekTo(nowT()+30));
 $('speed').addEventListener('click',()=>{sp=(sp+1)%speeds.length;store.set('cma.speed',sp);au.playbackRate=speeds[sp];$('speed').textContent=speeds[sp]+'×'});
 $('speed').textContent=speeds[sp]+'×';
 $('follow').addEventListener('click',()=>{follow=!follow;$('follow').setAttribute('aria-pressed',String(follow));if(follow){userScrollAt=0;scrollToActive(true)}});
 seek.addEventListener('input',()=>{$('cur').textContent=fmt(+seek.value)});
-seek.addEventListener('change',()=>{au.currentTime=+seek.value});
+seek.addEventListener('change',()=>seekTo(+seek.value));
 list.addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(!b)return;load(b.dataset.id,true);$('epsbox').open=false;window.scrollTo({top:0})});
-tx.addEventListener('click',ev=>{const p=ev.target.closest('[data-i]');if(!p||!cur||!cur.cues)return;au.currentTime=cur.cues[+p.dataset.i][0];if(au.paused)doPlay();userScrollAt=0});
+tx.addEventListener('click',ev=>{const p=ev.target.closest('[data-i]');if(!p||!cur||!cur.cues)return;userScrollAt=0;seekTo(cur.cues[+p.dataset.i][0]);if(au.paused)doPlay()});
 /* Formula cards: a panel over the controls. Cards come from cards/<episode-id>.json; episodes without a file are skipped. */
 let cardsOpen=false,CARDS=null,cSel=store.get('cma.card',null),cBack=false,cSym=false,katexP=null,cTall=false,cMod='',cFor=undefined;
 function needKatex(){if(window.katex)return Promise.resolve();if(katexP)return katexP;
@@ -339,7 +345,7 @@ function scrollToActive(force){
 }
 let lastSave=0;
 function tick(){
-  if(!cur)return;const t=au.currentTime||0;
+  if(!cur)return;const t=nowT();
   if(!seek.matches(':active'))seek.value=Math.floor(t);
   $('cur').textContent=fmt(t);
   let i=-1;const c=cur.cues||[];for(let k=0;k<c.length;k++){if(t>=c[k][0]-0.05)i=k;else break}
@@ -348,7 +354,7 @@ function tick(){
   if(Date.now()-lastSave>4000){lastSave=Date.now();pos[cur.id]=au.ended?0:t;store.set('cma.pos',pos)}
   if('mediaSession' in navigator&&navigator.mediaSession.setPositionState&&au.duration){try{navigator.mediaSession.setPositionState({duration:au.duration,playbackRate:au.playbackRate,position:Math.min(t,au.duration)})}catch(e){}}
 }
-au.addEventListener('timeupdate',tick);
+au.addEventListener('timeupdate',tick);au.addEventListener('seeked',tick);
 au.addEventListener('play',setIcon);
 au.addEventListener('pause',()=>{setIcon();if(cur){pos[cur.id]=au.currentTime;store.set('cma.pos',pos);drawList()}});
 au.addEventListener('ended',()=>{if(cur){pos[cur.id]=0;store.set('cma.pos',pos);drawList()}});
@@ -360,9 +366,9 @@ function setMeta(){
   try{navigator.mediaSession.metadata=new MediaMetadata({title:cur.title,artist:'CMA lectures',album:cur.id,artwork:[{src:new URL('../cover.jpg',location.href).href,sizes:'1400x1400',type:'image/jpeg'}]})}catch(e){}
   const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
   h('play',doPlay);h('pause',()=>au.pause());
-  h('seekbackward',d=>{au.currentTime=Math.max(0,au.currentTime-(d&&d.seekOffset||15))});
-  h('seekforward',d=>{au.currentTime=au.currentTime+(d&&d.seekOffset||30)});
-  h('seekto',d=>{if(d&&d.seekTime!=null)au.currentTime=d.seekTime});
+  h('seekbackward',d=>seekTo(nowT()-(d&&d.seekOffset||15)));
+  h('seekforward',d=>seekTo(nowT()+(d&&d.seekOffset||30)));
+  h('seekto',d=>{if(d&&d.seekTime!=null)seekTo(d.seekTime)});
 }
 
 /* when coming back to the app, catch the transcript up with the audio */
