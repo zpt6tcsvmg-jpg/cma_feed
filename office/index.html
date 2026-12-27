@@ -132,7 +132,7 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
   <div class="legend">
     <span><i style="background:var(--office)"></i>出社した日（✓）</span>
     <span><b style="color:var(--must)">必</b> 出社必須</span><span><b style="color:var(--pto)">休</b> 終日PTO</span>
-<span>● 手で直した日</span><span>赤い枠は今日</span>
+<span>● 手で直した日</span>
   </div>
 
   <div class="panel" id="panel" hidden></div>
@@ -162,7 +162,7 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
 "use strict";
 const REPO = "zpt6tcsvmg-jpg/notebox", DATA_PATH = "office/data.json", OV_PATH = "office/overrides.json";
 const SYNC_SHORTCUT = "出社カレンダー同期";
-const BUILD = "202612272202";
+const BUILD = "202612272207";
 const LS = {tok: "cmaTracker.token", data: "office.data.v1", ov: "office.overrides.v1"};
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
