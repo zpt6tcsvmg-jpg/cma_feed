@@ -139,7 +139,7 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
   <h4>今後の出社必須・終日PTO・出社不可</h4>
   <div class="list" id="up"></div>
 
-  <p class="foot">営業日は東京証券取引所の休業日（土日・国民の祝日・12月31日〜1月3日）に従います。ノルマは（営業日数 − 終日PTO（確定））× 0.4 の切り上げです。終日PTOとみなすのは、カレンダーに終日で「休暇」とある日だけです（「休暇？」は仮）。半日休暇や時刻指定の休暇、用事、出社不可（家を出られない勤務日）は引きません。仮の予定は数字には入れず、別に表示します。タイトルが「出社」で始まる予定は出社必須になります。出社の記録は、オフィスに着いたときのショートカットが送ります。カレンダーは毎日ショートカットで同期します。日付をタップして直した項目は、同期で上書きされません。</p>
+  <p class="foot">営業日は東京証券取引所の休業日（土日・国民の祝日・12月31日〜1月3日）に従います。ノルマは（営業日数 − 終日PTO（確定））× 0.4 の切り上げです。終日PTOとみなすのは、カレンダーに終日で「休暇」とある日だけです（「休暇？」は仮）。半日休暇や時刻指定の休暇、用事、出社不可（家を出られない勤務日）は引きません。仮の予定は数字には入れず、別に表示します。出社として数えるのは、PTO（確定）でない営業日だけです。土日・祝日・PTOの日にオフィスの近くに行っても数えません。タイトルが「出社」で始まる予定は出社必須になります。出社の記録は、オフィスに着いたときのショートカットが送ります。カレンダーは毎日ショートカットで同期します。日付をタップして直した項目は、同期で上書きされません。</p>
 </main>
 
 <dialog id="dlg">
@@ -161,7 +161,7 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
 "use strict";
 const REPO = "zpt6tcsvmg-jpg/notebox", DATA_PATH = "office/data.json", OV_PATH = "office/overrides.json";
 const SYNC_SHORTCUT = "出社カレンダー同期";
-const BUILD = "202612272130";
+const BUILD = "202612272138";
 const LS = {tok: "cmaTracker.token", data: "office.data.v1", ov: "office.overrides.v1"};
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -249,7 +249,8 @@ function state(key) {
   const a = auto(key), o = OV[key] || {}, s = {...a, man: {}};
   for (const f of ["attend", "must", "pto", "cant"]) if (f in o) { s[f] = o[f]; s.man[f] = true; }
   const info = dayInfo(key);
-  s.counts = s.attend === "yes" && (info.biz || s.man.attend);
+  // only business days that aren't confirmed PTO count; arrivals on weekends, TSE holidays or PTO days are ignored
+  s.counts = s.attend === "yes" && info.biz && s.pto !== "yes";
   return {...s, ...info};
 }
 const daysIn = (y, m) => new Date(y, m, 0).getDate();
@@ -264,7 +265,7 @@ function monthStats(y, m) {
     biz++;
     if (s.pto === "yes") pto++;
     if (s.pto === "tentative") ptoT++;
-    if (k >= t && s.attend !== "yes") {
+    if (k >= t && !s.counts) {
       if (s.pto !== "yes" && s.cant !== "yes") left++;
       if (s.must) mustLeft++;
     }
@@ -313,7 +314,7 @@ function render() {
     const k = iso(d.getFullYear(), d.getMonth() + 1, d.getDate()), s = state(k);
     const b = document.createElement("button"); b.className = "cell"; b.dataset.k = k;
     if (d.getMonth() + 1 !== m) b.classList.add("out");
-    if (s.attend === "yes") b.classList.add("office"); else if (k >= t) b.classList.add("future");
+    if (s.counts) b.classList.add("office"); else if (k >= t) b.classList.add("future");
     if (k === t) b.classList.add("today");
     if (k === sel) b.classList.add("sel");
     if (s.hol || s.wd === 0) b.classList.add("hol"); else if (s.wd === 6) b.classList.add("sat");
@@ -323,10 +324,10 @@ function render() {
     if (s.cant !== "no") tags.push(`<span class="tag t-cant">在${s.cant === "tentative" ? "?" : ""}</span>`);
     if (s.attend === "unknown" && s.man.attend) tags.push('<span class="tag t-q">?</span>');
     const label = k === t ? "今日" : s.name;
-    b.innerHTML = `<span class="n">${d.getDate()}</span>${s.attend === "yes" ? '<span class="ck">✓</span>' : ""}` +
+    b.innerHTML = `<span class="n">${d.getDate()}</span>${s.counts ? '<span class="ck">✓</span>' : ""}` +
       (tags.length ? `<span class="tags">${tags.join("")}</span>` : "") + (label ? `<span class="hn">${label}</span>` : "") +
       (Object.keys(s.man).length ? '<span class="man"></span>' : "");
-    b.setAttribute("aria-label", `${d.getMonth() + 1}月${d.getDate()}日 ${s.attend === "yes" ? "出社" : ""} ${s.name}`);
+    b.setAttribute("aria-label", `${d.getMonth() + 1}月${d.getDate()}日 ${s.counts ? "出社" : ""} ${s.name}`);
     cal.appendChild(b);
   }
   renderPanel(); renderUpcoming();
@@ -338,7 +339,8 @@ function renderPanel() {
   const s = state(sel), [y, m, d] = sel.split("-").map(Number);
   const segs = (field, opts) => `<div class="seg" data-f="${field}">` + opts.map(([v, l]) =>
     `<button data-v="${v}" class="${String(s[field]) === v ? "on" + (s.man[field] ? "" : " auto") : ""}">${l}</button>`).join("") + "</div>";
-  const kind = s.biz ? "営業日" : `休業日${s.name ? "（" + s.name + "）" : ""}`;
+  const kind = (s.biz ? "営業日" : `休業日${s.name ? "（" + s.name + "）" : ""}`) +
+    (s.attend === "yes" && !s.counts ? "・出社の記録はありますが、休業日・PTOの日なので数えません" : "");
   p.innerHTML = `<div class="ph"><div><h3>${y}年${m}月${d}日（${WD[s.wd]}）</h3><div class="meta">${kind}</div></div><button class="pill" id="closeP">閉じる</button></div>
     <div class="q">出社</div>${segs("attend", [["yes", "出社した"], ["no", "出社しなかった"], ["unknown", "未確定"]])}
     <div class="q">出社必須</div>${segs("must", [["true", "必須"], ["false", "必須ではない"]])}
