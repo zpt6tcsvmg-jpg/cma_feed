@@ -165,7 +165,10 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
 "use strict";
 const REPO = "zpt6tcsvmg-jpg/notebox", DATA_PATH = "office/data.json", OV_PATH = "office/overrides.json";
 const SYNC_SHORTCUT = "出社カレンダー同期";
-const BUILD = "20261227221602";
+const BUILD = "20261227221831";
+// The page moved from cma_feed to the apps site: an old address forwards once the new one is served.
+if (location.pathname.startsWith("/cma_feed/")) fetch("/apps/office/index.html", {cache: "no-store"})
+  .then(r => { if (r.ok) location.replace("/apps/office/" + location.search + location.hash); }).catch(() => {});
 const LS = {tok: "cmaTracker.token", data: "office.data.v1", ov: "office.overrides.v1"};
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
