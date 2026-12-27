@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="出社カウンター">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<title>出社カウンター</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f6,#0e0f11);--panel:light-dark(#ffffff,#1b1c1f);--panel2:light-dark(#e9ebef,#232428);
+--ink:light-dark(#16181c,#eceef2);--dim:light-dark(#5f6672,#9a9fa8);--faint:light-dark(#a3a9b3,#55595f);
+--line:light-dark(#d9dde3,#2c2e33);
+--office:light-dark(#cfe9da,#1f3a2c);--officeInk:light-dark(#145c37,#cfeedd);
+--future:light-dark(#ffffff,#2a2b2f);--past:light-dark(#eceef1,#17181a);--out:light-dark(#f3f4f6,#121315);
+--today:light-dark(#e0663f,#f08a6a);--sun:light-dark(#c8462c,#e68a73);--sat:light-dark(#2f6fb3,#7fb3e6);
+--must:light-dark(#d9573a,#f08a6a);--pto:light-dark(#5d55c9,#a9a3f5);--ptobg:light-dark(#e6e4fb,#2d2b4d);
+--cant:light-dark(#a8740c,#f0c062);--warn:light-dark(#b8560e,#f2a65a);--ok:light-dark(#1f8a56,#5fcf95);
+--acc:light-dark(#2f7d58,#7cc7a0);--accink:light-dark(#ffffff,#0e1a13)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:46px}
+.top h1{font-size:14px;margin:0;color:var(--dim);font-weight:700}
+.top .r{display:flex;align-items:center;gap:8px}
+#syncDot{font-size:12px;color:var(--dim)}
+.circ{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:20px;line-height:1}
+.sub{color:var(--dim);font-size:15px;margin-top:6px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.big{font-size:44px;font-weight:800;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.big small{font-size:26px;color:var(--dim);font-weight:700}
+.pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 18px;font-size:15px;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 10px}
+.tile{background:var(--panel);border-radius:16px;padding:10px 6px;text-align:center}
+.tile .l{font-size:12px;color:var(--dim);line-height:1.3}
+.tile .v{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:15px;font-weight:700}
+#pace{font-size:16px;margin:6px 0 2px;font-weight:600}
+#pace.warn{color:var(--warn)} #pace.ok{color:var(--ok)}
+.meta{font-size:13px;color:var(--dim)}
+.nav{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px;margin:20px 0 8px}
+.nav h2{margin:0;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.nav .pill{padding:8px 12px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:12px;color:var(--dim);padding:2px 0}
+.dow.s0{color:var(--sun)} .dow.s6{color:var(--sat)}
+.cell{position:relative;border:0;border-radius:11px;min-height:64px;padding:4px 4px 3px;text-align:left;background:var(--past);display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.cell.future{background:var(--future)}
+.cell.office{background:var(--office)}
+.cell.out{background:var(--out);opacity:.45}
+.cell.today{box-shadow:inset 0 0 0 2px var(--today)}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--acc)}
+.cell.today.sel{box-shadow:inset 0 0 0 2px var(--today),0 0 0 2px var(--acc)}
+.cell .n{font-size:17px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--faint)}
+.cell.future .n,.cell.office .n{color:var(--ink)}
+.cell.office .n{color:var(--officeInk)}
+.cell.hol .n{color:var(--sun)} .cell.sat .n{color:var(--sat)}
+.cell .ck{position:absolute;top:4px;right:5px;font-size:12px;color:var(--officeInk)}
+.cell .man{position:absolute;bottom:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--dim);opacity:.7}
+.cell .hn{font-size:9.5px;color:var(--dim);line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
+.cell .tags{display:flex;flex-wrap:wrap;gap:2px}
+.tag{font-size:10.5px;font-weight:800;line-height:1;border-radius:4px;padding:2px 3px}
+.t-must{background:var(--must);color:#fff}
+.t-pto{background:var(--ptobg);color:var(--pto)}
+.t-cant{color:var(--cant);border:1px solid var(--cant);padding:1px 2px}
+.t-q{color:var(--dim);border:1px dashed var(--dim);padding:1px 3px}
+.legend{font-size:12px;color:var(--dim);margin:10px 0;display:flex;flex-wrap:wrap;gap:4px 12px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:3px;border:1px solid var(--line)}
+.legend b{font-weight:800}
+.panel{background:var(--panel);border-radius:20px;padding:16px;margin:14px 0}
+.panel h3{margin:0;font-size:19px}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.q{margin-top:14px;font-size:15px;font-weight:700}
+.q small{display:block;font-weight:400;color:var(--dim);font-size:12.5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 14px;font-size:14.5px}
+.seg button.on{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700}
+.seg button.on.auto{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.pnote{font-size:12.5px;color:var(--dim);margin-top:12px}
+.lnk{background:none;border:0;color:var(--acc);text-decoration:underline;padding:0;font-size:13px}
+h4{font-size:16px;margin:22px 0 8px}
+.list{background:var(--panel);border-radius:16px;padding:2px 14px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.li:last-child{border-bottom:0}
+.li .k{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.k.must{background:var(--must);color:#fff} .k.pto{background:var(--ptobg);color:var(--pto)} .k.cant{color:var(--cant);border:1px solid var(--cant)}
+.empty{color:var(--dim);font-size:14px;padding:12px 0}
+.foot{font-size:12.5px;color:var(--dim);margin-top:20px}
+.banner{background:var(--panel);border:1px solid var(--warn);border-radius:14px;padding:12px 14px;font-size:14px;margin:10px 0}
+dialog{border:0;border-radius:18px;background:var(--panel);color:var(--ink);width:min(92vw,520px);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 6px}
+dialog p,dialog li{font-size:14px;color:var(--dim)}
+dialog label{font-size:14px;font-weight:700;display:block;margin-top:10px}
+dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 14px;font-size:14px}
+.row button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700}
+#msg{font-size:13px;color:var(--dim);margin-top:8px;min-height:1em}
+@media (max-width:360px){.big{font-size:38px}.cell{min-height:58px}.tile .v{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>出社カウンター</h1><div class="r"><span id="syncDot"></span><button class="circ" id="menuBtn" aria-label="設定">⋯</button></div></div>
+  <div id="tokBanner" class="banner" hidden>記録を読むには GitHub のトークンが必要です。右上の ⋯ から設定してください。</div>
+  <div class="sub" id="sub"></div>
+  <div class="head"><div class="big" id="big"></div><button class="pill" id="syncBtn">同期する</button></div>
+  <div class="tiles">
+    <div class="tile"><div class="l">あと必要</div><div class="v" id="tNeed"></div></div>
+    <div class="tile"><div class="l">残りの出社可能日</div><div class="v" id="tLeft"></div></div>
+    <div class="tile"><div class="l">出社必須（残り）</div><div class="v" id="tMust"></div></div>
+  </div>
+  <div id="pace"></div>
+  <div class="meta" id="pace2"></div>
+  <div class="meta" id="lastSync"></div>
+
+  <div class="nav"><button class="pill" id="prev">‹ 前月</button><h2 id="mTitle"></h2><button class="pill" id="todayBtn">今日</button><button class="pill" id="next">翌月 ›</button></div>
+  <div class="grid" id="dows"></div>
+  <div class="grid" id="cal"></div>
+  <div class="legend">
+    <span><i style="background:var(--office)"></i>出社した日（✓）</span><span><i style="background:var(--past)"></i>出社しなかった日</span><span><i style="background:var(--future)"></i>将来の日</span>
+    <span><b style="color:var(--must)">必</b> 出社必須</span><span><b style="color:var(--pto)">休</b> 終日PTO（休?は仮）</span>
+    <span><b style="color:var(--cant)">在</b> 出社不可（在?は仮）</span><span><b>?</b> 未確定</span><span>● 手で直した日</span><span>赤い枠は今日</span>
+  </div>
+
+  <div class="panel" id="panel" hidden></div>
+
+  <h4>今後の出社必須・終日PTO・出社不可</h4>
+  <div class="list" id="up"></div>
+
+  <p class="foot">営業日は東京証券取引所の休業日（土日・国民の祝日・12月31日〜1月3日）に従います。ノルマは（営業日数 − 終日PTO（確定））× 0.4 の切り上げです。終日PTOとみなすのは、カレンダーに終日で「休暇」とある日だけです（「休暇？」は仮）。半日休暇や時刻指定の休暇、用事、出社不可（家を出られない勤務日）は引きません。仮の予定は数字には入れず、別に表示します。タイトルが「出社」で始まる予定は出社必須になります。出社の記録は、オフィスに着いたときのショートカットが送ります。カレンダーは毎日ショートカットで同期します。日付をタップして直した項目は、同期で上書きされません。</p>
+</main>
+
+<dialog id="dlg">
+  <h3>設定</h3>
+  <p>記録は非公開の notebox リポジトリ（office/）にあり、このページには入っていません。読むにはこの端末にトークンを保存します（CMA トラッカーと共通）。</p>
+  <label for="tok">GitHub のトークン（notebox の Contents 読み書き）</label>
+  <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…">
+  <div class="row"><button class="pri" id="saveTok">保存して読み込む</button><button id="reload">今すぐ読み込む</button><button id="clearTok">トークンを消す</button></div>
+  <div id="msg"></div>
+  <details><summary>トークンの作り方</summary>
+    <ol><li>GitHub の Settings → Developer settings → Personal access tokens → Fine-grained tokens</li>
+    <li>Repository access：Only select repositories → notebox</li>
+    <li>Permissions → Contents：Read and write（ショートカット用に Issues：Read and write も付けると1本で済みます）</li>
+    <li>できたトークンをここに貼る（端末ごとに1回）</li></ol></details>
+  <div class="row"><button class="pri" id="closeDlg">閉じる</button></div>
+</dialog>
+
+<script>
+"use strict";
+const REPO = "zpt6tcsvmg-jpg/notebox", DATA_PATH = "office/data.json", OV_PATH = "office/overrides.json";
+const SYNC_SHORTCUT = "出社カレンダー同期";
+const LS = {tok: "cmaTracker.token", data: "office.data.v1", ov: "office.overrides.v1"};
+const $ = s => document.querySelector(s);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const store = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const pad = n => String(n).padStart(2, "0");
+const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+const WD = "日月火水木金土";
+
+/* ---- Japanese national holidays + TSE closing days (valid 2007-2099) ---- */
+//HOLIDAYS-START
+const holCache = {};
+function nthMonday(y, m, n) { const first = new Date(y, m - 1, 1).getDay(); return 1 + ((8 - first) % 7) + (n - 1) * 7; }
+function holidaysOf(y) {
+  if (holCache[y]) return holCache[y];
+  const h = {};
+  const add = (m, d, name) => { h[iso(y, m, d)] = name; };
+  add(1, 1, "元日"); add(2, 11, "建国記念の日"); if (y >= 2020) add(2, 23, "天皇誕生日");
+  add(4, 29, "昭和の日"); add(5, 3, "憲法記念日"); add(5, 4, "みどりの日"); add(5, 5, "こどもの日");
+  if (y >= 2016) add(8, 11, "山の日"); add(11, 3, "文化の日"); add(11, 23, "勤労感謝の日");
+  if (y <= 2018) add(12, 23, "天皇誕生日");
+  add(1, nthMonday(y, 1, 2), "成人の日"); add(7, nthMonday(y, 7, 3), "海の日");
+  add(9, nthMonday(y, 9, 3), "敬老の日"); add(10, nthMonday(y, 10, 2), y >= 2020 ? "スポーツの日" : "体育の日");
+  const k = y - 1980, leap = Math.floor(k / 4);
+  add(3, Math.floor(20.8431 + 0.242194 * k - leap), "春分の日");
+  add(9, Math.floor(23.2488 + 0.242194 * k - leap), "秋分の日");
+  // 国民の休日: a day between two holidays
+  for (const key of Object.keys(h)) {
+    const d = new Date(key + "T00:00:00"); d.setDate(d.getDate() + 2);
+    const k2 = iso(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    d.setDate(d.getDate() - 1);
+    const mid = iso(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    if (h[k2] && !h[mid] && d.getDay() !== 0) h[mid] = "国民の休日";
+  }
+  // 振替休日: a holiday on Sunday moves to the next non-holiday day
+  for (const key of Object.keys(h).sort()) {
+    const d = new Date(key + "T00:00:00");
+    if (d.getDay() !== 0) continue;
+    do d.setDate(d.getDate() + 1); while (h[iso(d.getFullYear(), d.getMonth() + 1, d.getDate())]);
+    if (d.getFullYear() === y) h[iso(y, d.getMonth() + 1, d.getDate())] = "振替休日";
+  }
+  return (holCache[y] = h);
+}
+function dayInfo(key) {  // {biz, name}
+  const [y, m, d] = key.split("-").map(Number);
+  const wd = new Date(y, m - 1, d).getDay();
+  const hol = holidaysOf(y)[key];
+  if (hol) return {biz: false, name: hol, hol: true, wd};
+  if ((m === 12 && d === 31) || (m === 1 && d <= 3)) return {biz: false, name: "東証休業", hol: true, wd};
+  return {biz: wd !== 0 && wd !== 6, name: "", hol: false, wd};
+}
+//HOLIDAYS-END
+
+/* ---- state ---- */
+let D = load(LS.data, null);            // office/data.json from GitHub
+let OV = load(LS.ov, {});               // {date: {t, attend?, must?, pto?, cant?}}
+let view, sel = null;
+/* ---- ?demo: made-up sample data for checking the layout (never saved) ---- */
+const DEMO = new URLSearchParams(location.search).has("demo");
+if (DEMO) {
+  const n = new Date(), y = n.getFullYear(), m = n.getMonth() + 1, office = [], cal = {};
+  let c = 0;
+  for (let d = 1; d < n.getDate(); d++) { const k = iso(y, m, d); if (dayInfo(k).biz && (c++ % 3 !== 1)) office.push(k); }
+  const nm = m === 12 ? [y + 1, 1] : [y, m + 1];
+  cal[iso(nm[0], nm[1], 6)] = "pto"; cal[iso(nm[0], nm[1], 13)] = "must"; cal[iso(nm[0], nm[1], 20)] = "pto?"; cal[iso(nm[0], nm[1], 21)] = "pto?";
+  if (n.getDate() > 3) cal[iso(y, m, 2)] = "must";
+  D = {office, calendar: cal, calendarSynced: n.toISOString(), lastArrival: null}; OV = {};
+}
+
+const todayKey = () => { const n = new Date(); return iso(n.getFullYear(), n.getMonth() + 1, n.getDate()); };
+function setView(y, m) { view = {y, m}; }
+{ const n = new Date(); setView(n.getFullYear(), n.getMonth() + 1); }
+
+function auto(key) {
+  const office = new Set(D?.office || []);
+  const cal = D?.calendar?.[key];
+  const t = todayKey();
+  return {
+    attend: office.has(key) ? "yes" : key < t ? "no" : "unknown",
+    must: cal === "must",
+    pto: cal === "pto" ? "yes" : cal === "pto?" ? "tentative" : "no",
+    cant: "no"
+  };
+}
+function state(key) {
+  const a = auto(key), o = OV[key] || {}, s = {...a, man: {}};
+  for (const f of ["attend", "must", "pto", "cant"]) if (f in o) { s[f] = o[f]; s.man[f] = true; }
+  const info = dayInfo(key);
+  s.counts = s.attend === "yes" && (info.biz || s.man.attend);
+  return {...s, ...info};
+}
+const daysIn = (y, m) => new Date(y, m, 0).getDate();
+const quotaOf = n => Math.floor((n * 2 + 4) / 5);   // ceil(n * 0.4) without float error
+
+function monthStats(y, m) {
+  const t = todayKey(); let biz = 0, pto = 0, ptoT = 0, att = 0, left = 0, mustLeft = 0;
+  for (let d = 1; d <= daysIn(y, m); d++) {
+    const k = iso(y, m, d), s = state(k);
+    if (s.counts) att++;
+    if (!s.biz) continue;
+    biz++;
+    if (s.pto === "yes") pto++;
+    if (s.pto === "tentative") ptoT++;
+    if (k >= t && s.attend !== "yes") {
+      if (s.pto !== "yes" && s.cant !== "yes") left++;
+      if (s.must) mustLeft++;
+    }
+  }
+  const quota = quotaOf(biz - pto);
+  return {biz, pto, ptoT, att, quota, need: Math.max(0, quota - att), left, mustLeft, quotaT: quotaOf(biz - pto - ptoT)};
+}
+
+/* ---- render ---- */
+function render() {
+  const {y, m} = view, st = monthStats(y, m), t = todayKey();
+  const cur = y * 12 + m, now = Number(t.slice(0, 4)) * 12 + Number(t.slice(5, 7));
+  $("#sub").textContent = `${y}年${m}月 ・ 営業日${st.biz}日` + (st.pto ? ` ・ PTO ${st.pto}日` : "");
+  $("#big").innerHTML = `出社 ${st.att} <small>/ ノルマ${st.quota}日</small>`;
+  $("#tNeed").innerHTML = `${st.need}<small>日</small>`;
+  $("#tLeft").innerHTML = `${st.left}<small>日</small>`;
+  $("#tMust").innerHTML = `${st.mustLeft}<small>日</small>`;
+  let pace = "", cls = "";
+  if (st.need === 0) { pace = cur < now ? "ノルマを達成しました。" : "ノルマ達成です。"; cls = "ok";
+    if (st.mustLeft) pace += `出社必須の日があと${st.mustLeft}日あります。`; }
+  else if (cur < now) { pace = `ノルマに${st.need}日届きませんでした。`; cls = "warn"; }
+  else if (st.need > st.left) { pace = `このままだとノルマに${st.need - st.left}日足りません。`; cls = "warn"; }
+  else if (st.need * 2 > st.left) { pace = "ペース注意。残りの出社可能日の半分以上に出社が必要です。"; cls = "warn"; }
+  else { pace = `順調です。残り${st.left}日のうち${st.need}日出社すればノルマ達成です。`; cls = "ok"; }
+  $("#pace").textContent = pace; $("#pace").className = cls;
+  $("#pace2").textContent = st.ptoT ? `仮のPTO（${st.ptoT}日）がすべて確定すると、ノルマは${st.quotaT}日になります。` : "";
+  const f = s => { if (!s) return "—"; const d = new Date(s); return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  $("#lastSync").textContent = D ? `カレンダー同期 ${f(D.calendarSynced)} ・ 最後の出社記録 ${D.lastArrival ? f(D.lastArrival) : (D.office?.length ? D.office.at(-1).slice(5).replace("-", "/") : "—")}` : "";
+  $("#tokBanner").hidden = !!token() || DEMO;
+  $("#mTitle").textContent = `${y}年${m}月`;
+
+  const cal = $("#cal"); cal.textContent = "";
+  const first = new Date(y, m - 1, 1), start = new Date(first); start.setDate(1 - first.getDay());
+  const weeks = Math.ceil((first.getDay() + daysIn(y, m)) / 7);
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    const k = iso(d.getFullYear(), d.getMonth() + 1, d.getDate()), s = state(k);
+    const b = document.createElement("button"); b.className = "cell"; b.dataset.k = k;
+    if (d.getMonth() + 1 !== m) b.classList.add("out");
+    if (s.attend === "yes") b.classList.add("office"); else if (k >= t) b.classList.add("future");
+    if (k === t) b.classList.add("today");
+    if (k === sel) b.classList.add("sel");
+    if (s.hol || s.wd === 0) b.classList.add("hol"); else if (s.wd === 6) b.classList.add("sat");
+    const tags = [];
+    if (s.must) tags.push('<span class="tag t-must">必</span>');
+    if (s.pto !== "no") tags.push(`<span class="tag t-pto">休${s.pto === "tentative" ? "?" : ""}</span>`);
+    if (s.cant !== "no") tags.push(`<span class="tag t-cant">在${s.cant === "tentative" ? "?" : ""}</span>`);
+    if (s.attend === "unknown" && s.man.attend) tags.push('<span class="tag t-q">?</span>');
+    const label = k === t ? "今日" : s.name;
+    b.innerHTML = `<span class="n">${d.getDate()}</span>${s.attend === "yes" ? '<span class="ck">✓</span>' : ""}` +
+      (tags.length ? `<span class="tags">${tags.join("")}</span>` : "") + (label ? `<span class="hn">${label}</span>` : "") +
+      (Object.keys(s.man).length ? '<span class="man"></span>' : "");
+    b.setAttribute("aria-label", `${d.getMonth() + 1}月${d.getDate()}日 ${s.attend === "yes" ? "出社" : ""} ${s.name}`);
+    cal.appendChild(b);
+  }
+  renderPanel(); renderUpcoming();
+}
+
+function renderPanel() {
+  const p = $("#panel");
+  if (!sel) { p.hidden = true; return; }
+  const s = state(sel), [y, m, d] = sel.split("-").map(Number);
+  const segs = (field, opts) => `<div class="seg" data-f="${field}">` + opts.map(([v, l]) =>
+    `<button data-v="${v}" class="${String(s[field]) === v ? "on" + (s.man[field] ? "" : " auto") : ""}">${l}</button>`).join("") + "</div>";
+  const kind = s.biz ? "営業日" : `休業日${s.name ? "（" + s.name + "）" : ""}`;
+  p.innerHTML = `<div class="ph"><div><h3>${y}年${m}月${d}日（${WD[s.wd]}）</h3><div class="meta">${kind}</div></div><button class="pill" id="closeP">閉じる</button></div>
+    <div class="q">出社</div>${segs("attend", [["yes", "出社した"], ["no", "出社しなかった"], ["unknown", "未確定"]])}
+    <div class="q">出社必須</div>${segs("must", [["true", "必須"], ["false", "必須ではない"]])}
+    <div class="q">終日PTO（休暇）<small>ノルマ計算の営業日数から引かれます（確定のみ）。</small></div>${segs("pto", [["yes", "PTO（確定）"], ["tentative", "PTO（仮）"], ["no", "PTOではない"]])}
+    <div class="q">出社不可（家を出られない勤務日）<small>勤務日なので、ノルマ計算からは引かれません。</small></div>${segs("cant", [["yes", "不可（確定）"], ["tentative", "不可（仮）"], ["no", "不可ではない"]])}
+    <div class="pnote">塗りつぶしは手で直した項目、枠だけは自動の判定です。手で直した項目は同期で上書きされません。${Object.keys(s.man).length ? ' <button class="lnk" id="resetDay">この日を自動に戻す</button>' : ""}</div>`;
+  p.hidden = false;
+}
+
+function renderUpcoming() {
+  const t = todayKey(), keys = new Set([...Object.keys(D?.calendar || {}), ...Object.keys(OV)]);
+  const rows = [];
+  for (const k of [...keys].filter(k => k >= t).sort()) {
+    const s = state(k), chips = [];
+    if (s.must) chips.push('<span class="k must">必 出社必須</span>');
+    if (s.pto !== "no") chips.push(`<span class="k pto">休 終日PTO${s.pto === "tentative" ? "（仮）" : ""}</span>`);
+    if (s.cant !== "no") chips.push(`<span class="k cant">在 出社不可${s.cant === "tentative" ? "（仮）" : ""}</span>`);
+    if (!chips.length) continue;
+    const [y, m, d] = k.split("-").map(Number);
+    rows.push(`<div class="li" data-k="${k}"><span>${y}年${m}月${d}日（${WD[s.wd]}）</span><span>${chips.join(" ")}</span></div>`);
+    if (rows.length >= 12) break;
+  }
+  $("#up").innerHTML = rows.join("") || '<div class="empty">予定はありません。</div>';
+}
+
+/* ---- edits ---- */
+function setField(k, f, v) {
+  const o = {...(OV[k] || {})};
+  o[f] = f === "must" ? v === "true" : v; o.t = Date.now();
+  OV[k] = o; if (!DEMO) store(LS.ov, OV); render(); Sync.soon();
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest(".cell");
+  if (c) { sel = sel === c.dataset.k ? null : c.dataset.k;
+    const [y, m] = c.dataset.k.split("-").map(Number); if (y !== view.y || m !== view.m) setView(y, m);
+    render(); if (sel) setTimeout(() => $("#panel").scrollIntoView({behavior: "smooth", block: "nearest"}), 30); return; }
+  const li = e.target.closest(".li[data-k]");
+  if (li) { sel = li.dataset.k; const [y, m] = sel.split("-").map(Number); setView(y, m); render();
+    $("#cal").scrollIntoView({behavior: "smooth", block: "start"}); return; }
+  const b = e.target.closest(".seg button");
+  if (b) { setField(sel, b.parentElement.dataset.f, b.dataset.v); return; }
+  if (e.target.id === "closeP") { sel = null; render(); }
+  if (e.target.id === "resetDay") { OV[sel] = {t: Date.now()}; if (!DEMO) store(LS.ov, OV); render(); Sync.soon(); }
+});
+$("#prev").onclick = () => { setView(view.m === 1 ? view.y - 1 : view.y, view.m === 1 ? 12 : view.m - 1); render(); };
+$("#next").onclick = () => { setView(view.m === 12 ? view.y + 1 : view.y, view.m === 12 ? 1 : view.m + 1); render(); };
+$("#todayBtn").onclick = () => { const n = new Date(); setView(n.getFullYear(), n.getMonth() + 1); sel = null; render(); };
+$("#dows").innerHTML = [...WD].map((w, i) => `<div class="dow s${i}">${w}</div>`).join("");
+
+/* ---- GitHub ---- */
+const token = () => DEMO ? null : localStorage.getItem(LS.tok);
+const b64e = s => btoa(unescape(encodeURIComponent(s)));
+const b64d = s => decodeURIComponent(escape(atob(s.replace(/\s/g, ""))));
+const Sync = {
+  timer: null, busy: false, again: false, pollUntil: Number(localStorage.getItem("office.poll")) || 0,
+  dot(t) { $("#syncDot").textContent = t; },
+  api(path, opt = {}) {
+    return fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {...opt, cache: "no-store",
+      headers: {Authorization: `Bearer ${token()}`, Accept: "application/vnd.github+json", ...(opt.headers || {})}});
+  },
+  soon() { if (!token()) return; clearTimeout(this.timer); this.dot("保存待ち…"); this.timer = setTimeout(() => this.now(), 2500); },
+  async now(verbose) {
+    if (!token()) { if (verbose) $("#msg").textContent = "トークンがありません。"; return; }
+    if (this.busy) { this.again = true; return; }
+    this.busy = true; clearTimeout(this.timer); this.dot("同期中…");
+    try {
+      const r = await this.api(`${DATA_PATH}?ref=main`);
+      if (r.status === 401 || r.status === 403) throw new Error("トークンが使えません。notebox の Contents 権限と期限を確かめてください。");
+      if (r.ok) { const j = await r.json(); D = JSON.parse(b64d(j.content)); store(LS.data, D); }
+      for (let attempt = 0; ; attempt++) {
+        const o = await this.api(`${OV_PATH}?ref=main`);
+        let remote = {}, sha;
+        if (o.ok) { const j = await o.json(); sha = j.sha; remote = JSON.parse(b64d(j.content)).days || {}; }
+        else if (o.status !== 404) throw new Error(`GitHub の応答 ${o.status}`);
+        const merged = {...remote};
+        for (const [k, v] of Object.entries(OV)) if (!merged[k] || (v.t || 0) > (merged[k].t || 0)) merged[k] = v;
+        OV = merged; store(LS.ov, OV);
+        if (JSON.stringify(Object.entries(merged).sort()) === JSON.stringify(Object.entries(remote).sort())) break;
+        const body = JSON.stringify({message: "office: manual edits", branch: "main", ...(sha ? {sha} : {}),
+          content: b64e(JSON.stringify({v: 1, updated: new Date().toISOString(), days: merged}, null, 1) + "\n")});
+        const w = await this.api(OV_PATH, {method: "PUT", body, headers: {"Content-Type": "application/json"}});
+        if (w.ok) break;
+        if ((w.status !== 409 && w.status !== 422) || attempt >= 2) throw new Error(`保存できませんでした（${w.status}）`);
+      }
+      const n = new Date(); this.dot(`更新 ${pad(n.getHours())}:${pad(n.getMinutes())}`);
+      if (verbose) $("#msg").textContent = "読み込みました。";
+    } catch (err) { this.dot("同期できず"); $("#msg").textContent = String(err.message || err); }
+    finally { this.busy = false; render(); if (this.again) { this.again = false; this.now(); } }
+  },
+  startPoll() { this.pollUntil = Date.now() + 180000; localStorage.setItem("office.poll", this.pollUntil); this.tick(); },
+  tick() { clearTimeout(this.pt); if (Date.now() > this.pollUntil || document.visibilityState !== "visible") return;
+    this.now(); this.pt = setTimeout(() => this.tick(), 12000); }
+};
+$("#syncBtn").onclick = () => {
+  Sync.startPoll();
+  const back = location.href.split("#")[0];
+  location.href = `shortcuts://x-callback-url/run-shortcut?name=${encodeURIComponent(SYNC_SHORTCUT)}&x-success=${encodeURIComponent(back)}`;
+};
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); if (Date.now() < Sync.pollUntil) Sync.tick(); else Sync.now(); } });
+$("#menuBtn").onclick = () => { $("#tok").value = token() || ""; $("#msg").textContent = ""; $("#dlg").showModal(); };
+$("#closeDlg").onclick = () => $("#dlg").close();
+$("#saveTok").onclick = () => { const v = $("#tok").value.trim(); if (!v) return; localStorage.setItem(LS.tok, v); Sync.now(true); };
+$("#reload").onclick = () => Sync.now(true);
+$("#clearTok").onclick = () => { localStorage.removeItem(LS.tok); localStorage.removeItem(LS.data); D = null; $("#tok").value = ""; $("#msg").textContent = "消しました。"; render(); };
+
+render();
+if (token()) { if (Date.now() < Sync.pollUntil) Sync.tick(); else Sync.now(); }
+</script>
+</body>
+</html>
