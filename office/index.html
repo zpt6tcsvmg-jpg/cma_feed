@@ -132,15 +132,15 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
   <div class="legend">
     <span><i style="background:var(--office)"></i>出社した日（✓）</span>
     <span><b style="color:var(--must)">必</b> 出社必須</span><span><b style="color:var(--pto)">休</b> 終日PTO</span>
-    <span><b style="color:var(--cant)">在</b> 出社不可（在?は仮）</span><span>● 手で直した日</span><span>赤い枠は今日</span>
+<span>● 手で直した日</span><span>赤い枠は今日</span>
   </div>
 
   <div class="panel" id="panel" hidden></div>
 
-  <h4>今後の出社必須・終日PTO・出社不可</h4>
+  <h4>今後の出社必須・終日PTO</h4>
   <div class="list" id="up"></div>
 
-  <p class="foot">営業日は東京証券取引所の休業日（土日・国民の祝日・12月31日〜1月3日）に従います。ノルマは（営業日数 − 終日PTO）× 0.4 の切り上げです。カレンダーで、タイトルに「休暇」を含む終日の予定は終日PTO、「出社」を含む予定（時間指定でも終日でも）は出社必須になります。カレンダーの予定名は日付をタップすると見られます。時刻指定の休暇、用事、出社不可（家を出られない勤務日）は引きません。出社として数えるのは、PTOでない営業日だけです。土日・祝日・PTOの日にオフィスの近くに行っても数えません。出社の記録は、オフィスに着いたときのショートカットが送ります。カレンダーは毎日ショートカットで同期します。日付をタップして直した項目は、同期で上書きされません。</p>
+  <p class="foot">営業日は東京証券取引所の休業日（土日・国民の祝日・12月31日〜1月3日）に従います。ノルマは（営業日数 − 終日PTO）× 0.4 の切り上げです。カレンダーで、タイトルに「休暇」を含む終日の予定は終日PTO、「出社」を含む予定（時間指定でも終日でも）は出社必須になります。カレンダーの予定名は日付をタップすると見られます。時刻指定の休暇や用事は引きません。出社として数えるのは、PTOでない営業日だけです。土日・祝日・PTOの日にオフィスの近くに行っても数えません。出社の記録は、オフィスに着いたときのショートカットが送ります。カレンダーは毎日ショートカットで同期します。日付をタップして選んだ状態は、同期で上書きされません。</p>
 </main>
 
 <dialog id="dlg">
@@ -162,7 +162,7 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
 "use strict";
 const REPO = "zpt6tcsvmg-jpg/notebox", DATA_PATH = "office/data.json", OV_PATH = "office/overrides.json";
 const SYNC_SHORTCUT = "出社カレンダー同期";
-const BUILD = "202612272158";
+const BUILD = "202612272200";
 const LS = {tok: "cmaTracker.token", data: "office.data.v1", ov: "office.overrides.v1"};
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -218,7 +218,7 @@ function dayInfo(key) {  // {biz, name}
 
 /* ---- state ---- */
 let D = load(LS.data, null);            // office/data.json from GitHub
-let OV = load(LS.ov, {});               // {date: {t, attend?, must?, pto?, cant?}}
+let OV = load(LS.ov, {});               // {date: {t, status?, mustSet?}}
 let view, sel = null;
 /* ---- ?demo: made-up sample data for checking the layout (never saved) ---- */
 const DEMO = new URLSearchParams(location.search).has("demo");
@@ -241,23 +241,36 @@ function auto(key) {
   let cal = D?.calendar?.[key];
   if (typeof cal === "string") cal = cal === "must" ? {must: "出社"} : {pto: "休暇"};  // older format
   cal = cal || {};
-  return {
-    attend: office.has(key) ? "yes" : "no",
-    must: !!cal.must,
-    pto: cal.pto ? "yes" : "no",
-    cant: "no",
-    calMust: cal.must || "", calPto: cal.pto || ""
-  };
+  return {attend: office.has(key), must: !!cal.must, pto: !!cal.pto, calMust: cal.must || "", calPto: cal.pto || ""};
+}
+// one manual choice per day: past "yes" | "no" | "pto"; future "undecided" | "pto" | "must"
+function manualOf(o) {
+  if (!o) return null;
+  if (o.status) return o.status;
+  if (o.pto === "yes" || o.pto === "tentative") return "pto";   // older per-field edits
+  if (o.attend === "yes") return "yes";
+  if (o.attend === "no") return "no";
+  if (o.must === true) return "must";
+  return null;
 }
 function state(key) {
-  const a = auto(key), o = OV[key] || {}, s = {...a, man: {}};
-  for (const f of ["attend", "must", "pto", "cant"]) if (f in o) { s[f] = o[f]; s.man[f] = true; }
-  if (s.attend === "unknown") s.attend = "no";
-  if (s.pto === "tentative") s.pto = "yes";
-  const info = dayInfo(key);
-  // only business days that aren't confirmed PTO count; arrivals on weekends, TSE holidays or PTO days are ignored
-  s.counts = s.attend === "yes" && info.biz && s.pto !== "yes";
-  return {...s, ...info};
+  const a = auto(key), st = manualOf(OV[key]), s = {...a, manual: st, ...dayInfo(key)};
+  if (st === "yes") { s.attend = true; s.pto = false; }
+  else if (st === "no") { s.attend = false; s.pto = false; }
+  else if (st === "pto") { s.pto = true; s.must = false; }
+  else if (st === "must") { s.must = true; s.pto = false; }
+  else if (st === "undecided") { s.must = false; s.pto = false; }
+  const t = todayKey();
+  s.when = key < t ? "past" : key > t ? "future" : "today";
+  const o = OV[key] || {};
+  if (s.when !== "future" && typeof o.mustSet === "boolean") s.must = o.mustSet;  // past days: 必 can be relabelled
+  s.manual = s.manual || (s.when !== "future" && typeof o.mustSet === "boolean" ? "must-label" : null);
+  if (s.pto) s.must = false;
+  // only business days that aren't PTO count; arrivals on weekends, TSE holidays or PTO days are ignored
+  s.counts = s.attend && s.biz && !s.pto;
+  s.choice = s.pto ? "pto" : s.when === "past" ? (s.attend ? "yes" : "no")
+    : s.when === "today" ? (s.attend ? "yes" : st === "no" ? "no" : "") : s.must ? "must" : "undecided";
+  return s;
 }
 const daysIn = (y, m) => new Date(y, m, 0).getDate();
 const quotaOf = n => Math.floor((n * 2 + 4) / 5);   // ceil(n * 0.4) without float error
@@ -269,11 +282,8 @@ function monthStats(y, m) {
     if (s.counts) att++;
     if (!s.biz) continue;
     biz++;
-    if (s.pto === "yes") pto++;
-    if (k >= t && !s.counts) {
-      if (s.pto !== "yes" && s.cant !== "yes") left++;
-      if (s.must) mustLeft++;
-    }
+    if (s.pto) pto++;
+    if (k >= t && !s.counts && !s.pto) { left++; if (s.must) mustLeft++; }
   }
   const quota = quotaOf(biz - pto);
   return {biz, pto, att, quota, need: Math.max(0, quota - att), left, mustLeft};
@@ -325,12 +335,11 @@ function render() {
     if (s.hol || s.wd === 0) b.classList.add("hol"); else if (s.wd === 6) b.classList.add("sat");
     const tags = [];
     if (s.must) tags.push('<span class="tag t-must">必</span>');
-    if (s.pto === "yes") tags.push('<span class="tag t-pto">休</span>');
-    if (s.cant !== "no") tags.push(`<span class="tag t-cant">在${s.cant === "tentative" ? "?" : ""}</span>`);
-    const label = k === t ? "今日" : (s.must && s.calMust) ? s.calMust : (s.pto === "yes" && s.calPto) ? s.calPto : s.name;
+    if (s.pto) tags.push('<span class="tag t-pto">休</span>');
+    const label = k === t ? "今日" : (s.must && s.calMust && s.manual !== "must") ? s.calMust : (s.pto && s.calPto && s.manual !== "pto") ? s.calPto : s.name;
     b.innerHTML = `<span class="n">${d.getDate()}</span>${s.counts ? '<span class="ck">✓</span>' : ""}` +
       (tags.length ? `<span class="tags">${tags.join("")}</span>` : "") + (label ? `<span class="hn">${esc(label)}</span>` : "") +
-      (Object.keys(s.man).length ? '<span class="man"></span>' : "");
+      (s.manual ? '<span class="man"></span>' : "");
     b.setAttribute("aria-label", `${d.getMonth() + 1}月${d.getDate()}日 ${s.counts ? "出社" : ""} ${s.name}`);
     cal.appendChild(b);
   }
@@ -341,20 +350,23 @@ function renderPanel() {
   const p = $("#panel");
   if (!sel) { p.hidden = true; return; }
   const s = state(sel), [y, m, d] = sel.split("-").map(Number);
-  if (!s.man.attend && sel > todayKey()) s.attend = "";  // future day: nothing to show yet
-  const segs = (field, opts) => `<div class="seg" data-f="${field}">` + opts.map(([v, l]) =>
-    `<button data-v="${v}" class="${String(s[field]) === v ? "on" + (s.man[field] ? "" : " auto") : ""}">${l}</button>`).join("") + "</div>";
   const calL = [s.calMust && `「${esc(s.calMust)}」→ 出社必須`, s.calPto && `「${esc(s.calPto)}」→ 終日PTO`].filter(Boolean);
   const cal = calL.length ? `<div class="calsrc">カレンダー：${calL.join("、")}</div>` : "";
-  const kind = (s.biz ? "営業日" : `休業日${s.name ? "（" + s.name + "）" : ""}`) +
-    (s.attend === "yes" && !s.counts ? "・出社の記録はありますが、休業日・PTOの日なので数えません" : "");
-  p.innerHTML = `<div class="ph"><div><h3>${y}年${m}月${d}日（${WD[s.wd]}）</h3><div class="meta">${kind}</div></div><button class="pill" id="closeP">閉じる</button></div>
-    ${cal}
-    <div class="q">出社</div>${segs("attend", [["yes", "出社した"], ["no", "出社しなかった"]])}
-    <div class="q">出社必須</div>${segs("must", [["true", "必須"], ["false", "必須ではない"]])}
-    <div class="q">終日PTO（休暇）<small>ノルマ計算の営業日数から引かれます。</small></div>${segs("pto", [["yes", "PTO"], ["no", "PTOではない"]])}
-    <div class="q">出社不可（家を出られない勤務日）<small>勤務日なので、ノルマ計算からは引かれません。</small></div>${segs("cant", [["yes", "不可（確定）"], ["tentative", "不可（仮）"], ["no", "不可ではない"]])}
-    <div class="pnote">塗りつぶしは手で直した項目、枠だけは自動の判定（記録・カレンダー）です。手で直した項目は同期で上書きされません。${Object.keys(s.man).length ? ' <button class="lnk" id="resetDay">この日を自動に戻す</button>' : ""}</div>`;
+  const head = `<div class="ph"><div><h3>${y}年${m}月${d}日（${WD[s.wd]}）</h3><div class="meta">${s.biz ? "営業日" : `休業日${s.name ? "（" + s.name + "）" : ""}`}${s.must && s.biz ? "・出社必須" : ""}</div></div><button class="pill" id="closeP">閉じる</button></div>`;
+  let body;
+  if (!s.biz) {
+    body = `<div class="pnote">休業日なので、出社してもノルマには数えません。${s.attend ? "（出社の記録はあります）" : ""}</div>`;
+  } else {
+    const opts = s.when === "future" ? [["undecided", "未定"], ["pto", "終日PTO"], ["must", "出社必須"]]
+      : [["yes", "出社した"], ["no", "出社しなかった"], ["pto", "終日PTO"]];
+    const isMan = !!manualOf(OV[sel]);
+    body = `<div class="seg">` + opts.map(([v, l]) =>
+      `<button data-v="${v}" class="${s.choice === v ? "on" + (isMan ? "" : " auto") : ""}">${l}</button>`).join("") + "</div>" +
+      (s.when !== "future" && !s.pto ? `<div class="q">出社必須</div><div class="seg" data-f="must">` +
+        [["true", "必須"], ["false", "必須ではない"]].map(([v, l]) => `<button data-v="${v}" class="${String(s.must) === v ? "on" + (typeof OV[sel]?.mustSet === "boolean" ? "" : " auto") : ""}">${l}</button>`).join("") + "</div>" : "") +
+      `<div class="pnote">枠だけの選択は記録とカレンダーからの自動判定、塗りつぶしは手で選んだものです。手で選んだ日は同期で上書きされません。終日PTOの日はノルマ計算の営業日数から引かれます。${s.manual ? ' <button class="lnk" id="resetDay">この日を自動に戻す</button>' : ""}</div>`;
+  }
+  p.innerHTML = head + cal + body;
   p.hidden = false;
 }
 
@@ -362,23 +374,25 @@ function renderUpcoming() {
   const t = todayKey(), keys = new Set([...Object.keys(D?.calendar || {}), ...Object.keys(OV)]);
   const rows = [];
   for (const k of [...keys].filter(k => k >= t).sort()) {
-    const s = state(k), chips = [];
-    if (s.must) chips.push(`<span class="k must">必 ${esc(!s.man.must && s.calMust ? s.calMust : "出社必須")}</span>`);
-    if (s.pto === "yes") chips.push(`<span class="k pto">休 ${esc(!s.man.pto && s.calPto ? s.calPto : "終日PTO")}</span>`);
-    if (s.cant !== "no") chips.push(`<span class="k cant">在 出社不可${s.cant === "tentative" ? "（仮）" : ""}</span>`);
-    if (!chips.length) continue;
+    const s = state(k);
+    if (!s.biz || !(s.must || s.pto)) continue;
+    const chip = s.pto ? `<span class="k pto">休 ${esc(s.calPto && s.manual !== "pto" ? s.calPto : "終日PTO")}</span>`
+      : `<span class="k must">必 ${esc(s.calMust && s.manual !== "must" ? s.calMust : "出社必須")}</span>`;
     const [y, m, d] = k.split("-").map(Number);
-    rows.push(`<div class="li" data-k="${k}"><span>${y}年${m}月${d}日（${WD[s.wd]}）</span><span>${chips.join(" ")}</span></div>`);
+    rows.push(`<div class="li" data-k="${k}"><span>${y}年${m}月${d}日（${WD[s.wd]}）</span><span>${chip}</span></div>`);
     if (rows.length >= 12) break;
   }
   $("#up").innerHTML = rows.join("") || '<div class="empty">予定はありません。</div>';
 }
 
 /* ---- edits ---- */
-function setField(k, f, v) {
+function setChoice(k, v, field) {
   const o = {...(OV[k] || {})};
-  o[f] = f === "must" ? v === "true" : v; o.t = Date.now();
-  OV[k] = o; if (!DEMO) store(LS.ov, OV); render(); Sync.soon();
+  if (!o.status && manualOf(o)) o.status = manualOf(o);
+  delete o.attend; delete o.pto; delete o.must; delete o.cant;   // older per-field edits
+  if (field === "must") o.mustSet = v === "true"; else o.status = v;
+  o.t = Date.now(); OV[k] = o;
+  if (!DEMO) store(LS.ov, OV); render(); Sync.soon();
 }
 document.addEventListener("click", e => {
   const c = e.target.closest(".cell");
@@ -389,7 +403,7 @@ document.addEventListener("click", e => {
   if (li) { sel = li.dataset.k; const [y, m] = sel.split("-").map(Number); setView(y, m); render();
     $("#cal").scrollIntoView({behavior: "smooth", block: "start"}); return; }
   const b = e.target.closest(".seg button");
-  if (b) { setField(sel, b.parentElement.dataset.f, b.dataset.v); return; }
+  if (b) { setChoice(sel, b.dataset.v, b.parentElement.dataset.f); return; }
   if (e.target.id === "closeP") { sel = null; render(); }
   if (e.target.id === "resetDay") { OV[sel] = {t: Date.now()}; if (!DEMO) store(LS.ov, OV); render(); Sync.soon(); }
 });
