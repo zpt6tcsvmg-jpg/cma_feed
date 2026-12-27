@@ -424,8 +424,7 @@ const Sync = {
 };
 $("#syncBtn").onclick = () => {
   Sync.startPoll();
-  const back = location.href.split("#")[0];
-  location.href = `shortcuts://x-callback-url/run-shortcut?name=${encodeURIComponent(SYNC_SHORTCUT)}&x-success=${encodeURIComponent(back)}`;
+  location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(SYNC_SHORTCUT)}`;
 };
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); if (Date.now() < Sync.pollUntil) Sync.tick(); else Sync.now(); } });
 $("#menuBtn").onclick = () => { $("#tok").value = token() || ""; $("#msg").textContent = ""; $("#dlg").showModal(); };
