@@ -86,6 +86,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor
 .seg button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 14px;font-size:14.5px}
 .seg button.on{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:700}
 .seg button.on.auto{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.calsrc{margin-top:10px;font-size:14px;background:var(--panel2);border-radius:10px;padding:8px 10px}
 .pnote{font-size:12.5px;color:var(--dim);margin-top:12px}
 .lnk{background:none;border:0;color:var(--acc);text-decoration:underline;padding:0;font-size:13px}
 h4{font-size:16px;margin:22px 0 8px}
@@ -129,9 +130,9 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
   <div class="grid" id="dows"></div>
   <div class="grid" id="cal"></div>
   <div class="legend">
-    <span><i style="background:var(--office)"></i>出社した日（✓）</span><span><i style="background:var(--past)"></i>出社しなかった日</span><span><i style="background:var(--future)"></i>将来の日</span>
-    <span><b style="color:var(--must)">必</b> 出社必須</span><span><b style="color:var(--pto)">休</b> 終日PTO（休?は仮）</span>
-    <span><b style="color:var(--cant)">在</b> 出社不可（在?は仮）</span><span><b>?</b> 未確定</span><span>● 手で直した日</span><span>赤い枠は今日</span>
+    <span><i style="background:var(--office)"></i>出社した日（✓）</span>
+    <span><b style="color:var(--must)">必</b> 出社必須</span><span><b style="color:var(--pto)">休</b> 終日PTO</span>
+    <span><b style="color:var(--cant)">在</b> 出社不可（在?は仮）</span><span>● 手で直した日</span><span>赤い枠は今日</span>
   </div>
 
   <div class="panel" id="panel" hidden></div>
@@ -139,7 +140,7 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
   <h4>今後の出社必須・終日PTO・出社不可</h4>
   <div class="list" id="up"></div>
 
-  <p class="foot">営業日は東京証券取引所の休業日（土日・国民の祝日・12月31日〜1月3日）に従います。ノルマは（営業日数 − 終日PTO（確定））× 0.4 の切り上げです。終日PTOとみなすのは、カレンダーに終日で「休暇」とある日だけです（「休暇？」は仮）。半日休暇や時刻指定の休暇、用事、出社不可（家を出られない勤務日）は引きません。仮の予定は数字には入れず、別に表示します。出社として数えるのは、PTO（確定）でない営業日だけです。土日・祝日・PTOの日にオフィスの近くに行っても数えません。タイトルが「出社」で始まる予定は出社必須になります。出社の記録は、オフィスに着いたときのショートカットが送ります。カレンダーは毎日ショートカットで同期します。日付をタップして直した項目は、同期で上書きされません。</p>
+  <p class="foot">営業日は東京証券取引所の休業日（土日・国民の祝日・12月31日〜1月3日）に従います。ノルマは（営業日数 − 終日PTO）× 0.4 の切り上げです。カレンダーで、タイトルに「休暇」を含む終日の予定は終日PTO、「出社」を含む予定（時間指定でも終日でも）は出社必須になります。カレンダーの予定名は日付をタップすると見られます。時刻指定の休暇、用事、出社不可（家を出られない勤務日）は引きません。出社として数えるのは、PTOでない営業日だけです。土日・祝日・PTOの日にオフィスの近くに行っても数えません。出社の記録は、オフィスに着いたときのショートカットが送ります。カレンダーは毎日ショートカットで同期します。日付をタップして直した項目は、同期で上書きされません。</p>
 </main>
 
 <dialog id="dlg">
@@ -161,7 +162,7 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
 "use strict";
 const REPO = "zpt6tcsvmg-jpg/notebox", DATA_PATH = "office/data.json", OV_PATH = "office/overrides.json";
 const SYNC_SHORTCUT = "出社カレンダー同期";
-const BUILD = "202612272138";
+const BUILD = "202612272158";
 const LS = {tok: "cmaTracker.token", data: "office.data.v1", ov: "office.overrides.v1"};
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -169,6 +170,7 @@ const store = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const pad = n => String(n).padStart(2, "0");
 const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
 const WD = "日月火水木金土";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
 
 /* ---- Japanese national holidays + TSE closing days (valid 2007-2099) ---- */
 //HOLIDAYS-START
@@ -225,8 +227,8 @@ if (DEMO) {
   let c = 0;
   for (let d = 1; d < n.getDate(); d++) { const k = iso(y, m, d); if (dayInfo(k).biz && (c++ % 3 !== 1)) office.push(k); }
   const nm = m === 12 ? [y + 1, 1] : [y, m + 1];
-  cal[iso(nm[0], nm[1], 6)] = "pto"; cal[iso(nm[0], nm[1], 13)] = "must"; cal[iso(nm[0], nm[1], 20)] = "pto?"; cal[iso(nm[0], nm[1], 21)] = "pto?";
-  if (n.getDate() > 3) cal[iso(y, m, 2)] = "must";
+  cal[iso(nm[0], nm[1], 6)] = {pto: "休暇"}; cal[iso(nm[0], nm[1], 13)] = {must: "出社‼️"}; cal[iso(nm[0], nm[1], 20)] = {pto: "夏季休暇"};
+  if (n.getDate() > 3) cal[iso(y, m, 2)] = {must: "出社‼️"};
   D = {office, calendar: cal, calendarSynced: n.toISOString(), lastArrival: null}; OV = {};
 }
 
@@ -236,18 +238,22 @@ function setView(y, m) { view = {y, m}; }
 
 function auto(key) {
   const office = new Set(D?.office || []);
-  const cal = D?.calendar?.[key];
-  const t = todayKey();
+  let cal = D?.calendar?.[key];
+  if (typeof cal === "string") cal = cal === "must" ? {must: "出社"} : {pto: "休暇"};  // older format
+  cal = cal || {};
   return {
-    attend: office.has(key) ? "yes" : key < t ? "no" : "unknown",
-    must: cal === "must",
-    pto: cal === "pto" ? "yes" : cal === "pto?" ? "tentative" : "no",
-    cant: "no"
+    attend: office.has(key) ? "yes" : "no",
+    must: !!cal.must,
+    pto: cal.pto ? "yes" : "no",
+    cant: "no",
+    calMust: cal.must || "", calPto: cal.pto || ""
   };
 }
 function state(key) {
   const a = auto(key), o = OV[key] || {}, s = {...a, man: {}};
   for (const f of ["attend", "must", "pto", "cant"]) if (f in o) { s[f] = o[f]; s.man[f] = true; }
+  if (s.attend === "unknown") s.attend = "no";
+  if (s.pto === "tentative") s.pto = "yes";
   const info = dayInfo(key);
   // only business days that aren't confirmed PTO count; arrivals on weekends, TSE holidays or PTO days are ignored
   s.counts = s.attend === "yes" && info.biz && s.pto !== "yes";
@@ -257,21 +263,20 @@ const daysIn = (y, m) => new Date(y, m, 0).getDate();
 const quotaOf = n => Math.floor((n * 2 + 4) / 5);   // ceil(n * 0.4) without float error
 
 function monthStats(y, m) {
-  const t = todayKey(); let biz = 0, pto = 0, ptoT = 0, att = 0, left = 0, mustLeft = 0;
+  const t = todayKey(); let biz = 0, pto = 0, att = 0, left = 0, mustLeft = 0;
   for (let d = 1; d <= daysIn(y, m); d++) {
     const k = iso(y, m, d), s = state(k);
     if (s.counts) att++;
     if (!s.biz) continue;
     biz++;
     if (s.pto === "yes") pto++;
-    if (s.pto === "tentative") ptoT++;
     if (k >= t && !s.counts) {
       if (s.pto !== "yes" && s.cant !== "yes") left++;
       if (s.must) mustLeft++;
     }
   }
   const quota = quotaOf(biz - pto);
-  return {biz, pto, ptoT, att, quota, need: Math.max(0, quota - att), left, mustLeft, quotaT: quotaOf(biz - pto - ptoT)};
+  return {biz, pto, att, quota, need: Math.max(0, quota - att), left, mustLeft};
 }
 
 /* ---- render ---- */
@@ -291,7 +296,7 @@ function render() {
   else if (st.need * 2 > st.left) { pace = "ペース注意。残りの出社可能日の半分以上に出社が必要です。"; cls = "warn"; }
   else { pace = `順調です。残り${st.left}日のうち${st.need}日出社すればノルマ達成です。`; cls = "ok"; }
   $("#pace").textContent = pace; $("#pace").className = cls;
-  $("#pace2").textContent = st.ptoT ? `仮のPTO（${st.ptoT}日）がすべて確定すると、ノルマは${st.quotaT}日になります。` : "";
+  $("#pace2").textContent = "";
   const f = s => { if (!s) return "—"; const d = new Date(s); return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   $("#lastSync").textContent = D ? `カレンダー同期 ${f(D.calendarSynced)} ・ 最後の出社記録 ${D.lastArrival ? f(D.lastArrival) : (D.office?.length ? D.office.at(-1).slice(5).replace("-", "/") : "—")}` : "";
   const noData = !D && !DEMO;
@@ -320,12 +325,11 @@ function render() {
     if (s.hol || s.wd === 0) b.classList.add("hol"); else if (s.wd === 6) b.classList.add("sat");
     const tags = [];
     if (s.must) tags.push('<span class="tag t-must">必</span>');
-    if (s.pto !== "no") tags.push(`<span class="tag t-pto">休${s.pto === "tentative" ? "?" : ""}</span>`);
+    if (s.pto === "yes") tags.push('<span class="tag t-pto">休</span>');
     if (s.cant !== "no") tags.push(`<span class="tag t-cant">在${s.cant === "tentative" ? "?" : ""}</span>`);
-    if (s.attend === "unknown" && s.man.attend) tags.push('<span class="tag t-q">?</span>');
-    const label = k === t ? "今日" : s.name;
+    const label = k === t ? "今日" : (s.must && s.calMust) ? s.calMust : (s.pto === "yes" && s.calPto) ? s.calPto : s.name;
     b.innerHTML = `<span class="n">${d.getDate()}</span>${s.counts ? '<span class="ck">✓</span>' : ""}` +
-      (tags.length ? `<span class="tags">${tags.join("")}</span>` : "") + (label ? `<span class="hn">${label}</span>` : "") +
+      (tags.length ? `<span class="tags">${tags.join("")}</span>` : "") + (label ? `<span class="hn">${esc(label)}</span>` : "") +
       (Object.keys(s.man).length ? '<span class="man"></span>' : "");
     b.setAttribute("aria-label", `${d.getMonth() + 1}月${d.getDate()}日 ${s.counts ? "出社" : ""} ${s.name}`);
     cal.appendChild(b);
@@ -337,16 +341,20 @@ function renderPanel() {
   const p = $("#panel");
   if (!sel) { p.hidden = true; return; }
   const s = state(sel), [y, m, d] = sel.split("-").map(Number);
+  if (!s.man.attend && sel > todayKey()) s.attend = "";  // future day: nothing to show yet
   const segs = (field, opts) => `<div class="seg" data-f="${field}">` + opts.map(([v, l]) =>
     `<button data-v="${v}" class="${String(s[field]) === v ? "on" + (s.man[field] ? "" : " auto") : ""}">${l}</button>`).join("") + "</div>";
+  const calL = [s.calMust && `「${esc(s.calMust)}」→ 出社必須`, s.calPto && `「${esc(s.calPto)}」→ 終日PTO`].filter(Boolean);
+  const cal = calL.length ? `<div class="calsrc">カレンダー：${calL.join("、")}</div>` : "";
   const kind = (s.biz ? "営業日" : `休業日${s.name ? "（" + s.name + "）" : ""}`) +
     (s.attend === "yes" && !s.counts ? "・出社の記録はありますが、休業日・PTOの日なので数えません" : "");
   p.innerHTML = `<div class="ph"><div><h3>${y}年${m}月${d}日（${WD[s.wd]}）</h3><div class="meta">${kind}</div></div><button class="pill" id="closeP">閉じる</button></div>
-    <div class="q">出社</div>${segs("attend", [["yes", "出社した"], ["no", "出社しなかった"], ["unknown", "未確定"]])}
+    ${cal}
+    <div class="q">出社</div>${segs("attend", [["yes", "出社した"], ["no", "出社しなかった"]])}
     <div class="q">出社必須</div>${segs("must", [["true", "必須"], ["false", "必須ではない"]])}
-    <div class="q">終日PTO（休暇）<small>ノルマ計算の営業日数から引かれます（確定のみ）。</small></div>${segs("pto", [["yes", "PTO（確定）"], ["tentative", "PTO（仮）"], ["no", "PTOではない"]])}
+    <div class="q">終日PTO（休暇）<small>ノルマ計算の営業日数から引かれます。</small></div>${segs("pto", [["yes", "PTO"], ["no", "PTOではない"]])}
     <div class="q">出社不可（家を出られない勤務日）<small>勤務日なので、ノルマ計算からは引かれません。</small></div>${segs("cant", [["yes", "不可（確定）"], ["tentative", "不可（仮）"], ["no", "不可ではない"]])}
-    <div class="pnote">塗りつぶしは手で直した項目、枠だけは自動の判定です。手で直した項目は同期で上書きされません。${Object.keys(s.man).length ? ' <button class="lnk" id="resetDay">この日を自動に戻す</button>' : ""}</div>`;
+    <div class="pnote">塗りつぶしは手で直した項目、枠だけは自動の判定（記録・カレンダー）です。手で直した項目は同期で上書きされません。${Object.keys(s.man).length ? ' <button class="lnk" id="resetDay">この日を自動に戻す</button>' : ""}</div>`;
   p.hidden = false;
 }
 
@@ -355,8 +363,8 @@ function renderUpcoming() {
   const rows = [];
   for (const k of [...keys].filter(k => k >= t).sort()) {
     const s = state(k), chips = [];
-    if (s.must) chips.push('<span class="k must">必 出社必須</span>');
-    if (s.pto !== "no") chips.push(`<span class="k pto">休 終日PTO${s.pto === "tentative" ? "（仮）" : ""}</span>`);
+    if (s.must) chips.push(`<span class="k must">必 ${esc(!s.man.must && s.calMust ? s.calMust : "出社必須")}</span>`);
+    if (s.pto === "yes") chips.push(`<span class="k pto">休 ${esc(!s.man.pto && s.calPto ? s.calPto : "終日PTO")}</span>`);
     if (s.cant !== "no") chips.push(`<span class="k cant">在 出社不可${s.cant === "tentative" ? "（仮）" : ""}</span>`);
     if (!chips.length) continue;
     const [y, m, d] = k.split("-").map(Number);
