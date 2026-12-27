@@ -165,7 +165,7 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
 "use strict";
 const REPO = "zpt6tcsvmg-jpg/notebox", DATA_PATH = "office/data.json", OV_PATH = "office/overrides.json";
 const SYNC_SHORTCUT = "出社カレンダー同期";
-const BUILD = "202612272214";
+const BUILD = "20261227221602";
 const LS = {tok: "cmaTracker.token", data: "office.data.v1", ov: "office.overrides.v1"};
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -231,7 +231,7 @@ if (DEMO) {
   for (let d = 1; d < n.getDate(); d++) { const k = iso(y, m, d); if (dayInfo(k).biz && (c++ % 3 !== 1)) office.push(k); }
   const nm = m === 12 ? [y + 1, 1] : [y, m + 1];
   cal[iso(nm[0], nm[1], 6)] = {pto: ["休暇"]}; cal[iso(nm[0], nm[1], 13)] = {must: ["出社‼️"]}; cal[iso(nm[0], nm[1], 20)] = {pto: ["夏季休暇"]};
-  for (let d = n.getDate() + 1; d <= daysIn(y, m); d++) if (dayInfo(iso(y, m, d)).biz) { cal[iso(y, m, d)] = {other: ["歯医者"]}; break; }
+  for (let d = n.getDate() + 1; d <= new Date(y, m, 0).getDate(); d++) if (dayInfo(iso(y, m, d)).biz) { cal[iso(y, m, d)] = {other: ["歯医者"]}; break; }
   if (n.getDate() > 3) cal[iso(y, m, 2)] = {must: "出社‼️"};
   D = {office, calendar: cal, calendarSynced: n.toISOString(), lastArrival: null}; OV = {};
 }
