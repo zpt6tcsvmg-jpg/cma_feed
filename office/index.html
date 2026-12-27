@@ -162,7 +162,7 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
 "use strict";
 const REPO = "zpt6tcsvmg-jpg/notebox", DATA_PATH = "office/data.json", OV_PATH = "office/overrides.json";
 const SYNC_SHORTCUT = "出社カレンダー同期";
-const BUILD = "202612272200";
+const BUILD = "202612272202";
 const LS = {tok: "cmaTracker.token", data: "office.data.v1", ov: "office.overrides.v1"};
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -218,7 +218,7 @@ function dayInfo(key) {  // {biz, name}
 
 /* ---- state ---- */
 let D = load(LS.data, null);            // office/data.json from GitHub
-let OV = load(LS.ov, {});               // {date: {t, status?, mustSet?}}
+let OV = load(LS.ov, {});               // {date: {t, plan?, att?}}
 let view, sel = null;
 /* ---- ?demo: made-up sample data for checking the layout (never saved) ---- */
 const DEMO = new URLSearchParams(location.search).has("demo");
@@ -243,33 +243,32 @@ function auto(key) {
   cal = cal || {};
   return {attend: office.has(key), must: !!cal.must, pto: !!cal.pto, calMust: cal.must || "", calPto: cal.pto || ""};
 }
-// one manual choice per day: past "yes" | "no" | "pto"; future "undecided" | "pto" | "must"
+// manual choices per day: plan "undecided" | "pto" | "must" (any day), att "yes" | "no" (past days and today)
 function manualOf(o) {
-  if (!o) return null;
-  if (o.status) return o.status;
-  if (o.pto === "yes" || o.pto === "tentative") return "pto";   // older per-field edits
-  if (o.attend === "yes") return "yes";
-  if (o.attend === "no") return "no";
-  if (o.must === true) return "must";
-  return null;
+  const m = {plan: null, att: null};
+  if (!o) return m;
+  if (o.plan) m.plan = o.plan;
+  if (o.att) m.att = o.att;
+  // older formats
+  if (o.status === "yes" || o.status === "no") m.att = m.att || o.status;
+  if (["pto", "must", "undecided"].includes(o.status)) m.plan = m.plan || o.status;
+  if (typeof o.mustSet === "boolean" && !m.plan) m.plan = o.mustSet ? "must" : "undecided";
+  if ((o.pto === "yes" || o.pto === "tentative") && !m.plan) m.plan = "pto";
+  if (o.must === true && !m.plan) m.plan = "must";
+  if ((o.attend === "yes" || o.attend === "no") && !m.att) m.att = o.attend;
+  return m;
 }
 function state(key) {
-  const a = auto(key), st = manualOf(OV[key]), s = {...a, manual: st, ...dayInfo(key)};
-  if (st === "yes") { s.attend = true; s.pto = false; }
-  else if (st === "no") { s.attend = false; s.pto = false; }
-  else if (st === "pto") { s.pto = true; s.must = false; }
-  else if (st === "must") { s.must = true; s.pto = false; }
-  else if (st === "undecided") { s.must = false; s.pto = false; }
-  const t = todayKey();
-  s.when = key < t ? "past" : key > t ? "future" : "today";
-  const o = OV[key] || {};
-  if (s.when !== "future" && typeof o.mustSet === "boolean") s.must = o.mustSet;  // past days: 必 can be relabelled
-  s.manual = s.manual || (s.when !== "future" && typeof o.mustSet === "boolean" ? "must-label" : null);
-  if (s.pto) s.must = false;
+  const a = auto(key), m = manualOf(OV[key]), t = todayKey();
+  const s = {...a, ...dayInfo(key), when: key < t ? "past" : key > t ? "future" : "today"};
+  s.plan = m.plan || (a.pto ? "pto" : a.must ? "must" : "undecided");
+  if (m.att && s.when !== "future") s.attend = m.att === "yes";
+  s.pto = s.plan === "pto"; s.must = s.plan === "must";
+  s.manPlan = !!m.plan; s.manAtt = !!m.att && s.when !== "future";
+  s.manual = s.manPlan || s.manAtt;
   // only business days that aren't PTO count; arrivals on weekends, TSE holidays or PTO days are ignored
   s.counts = s.attend && s.biz && !s.pto;
-  s.choice = s.pto ? "pto" : s.when === "past" ? (s.attend ? "yes" : "no")
-    : s.when === "today" ? (s.attend ? "yes" : st === "no" ? "no" : "") : s.must ? "must" : "undecided";
+  s.att = s.when === "future" ? "" : s.attend ? "yes" : (s.when === "past" || m.att === "no") ? "no" : "";
   return s;
 }
 const daysIn = (y, m) => new Date(y, m, 0).getDate();
@@ -336,7 +335,7 @@ function render() {
     const tags = [];
     if (s.must) tags.push('<span class="tag t-must">必</span>');
     if (s.pto) tags.push('<span class="tag t-pto">休</span>');
-    const label = k === t ? "今日" : (s.must && s.calMust && s.manual !== "must") ? s.calMust : (s.pto && s.calPto && s.manual !== "pto") ? s.calPto : s.name;
+    const label = k === t ? "今日" : (s.must && s.calMust && !s.manPlan) ? s.calMust : (s.pto && s.calPto && !s.manPlan) ? s.calPto : s.name;
     b.innerHTML = `<span class="n">${d.getDate()}</span>${s.counts ? '<span class="ck">✓</span>' : ""}` +
       (tags.length ? `<span class="tags">${tags.join("")}</span>` : "") + (label ? `<span class="hn">${esc(label)}</span>` : "") +
       (s.manual ? '<span class="man"></span>' : "");
@@ -357,14 +356,11 @@ function renderPanel() {
   if (!s.biz) {
     body = `<div class="pnote">休業日なので、出社してもノルマには数えません。${s.attend ? "（出社の記録はあります）" : ""}</div>`;
   } else {
-    const opts = s.when === "future" ? [["undecided", "未定"], ["pto", "終日PTO"], ["must", "出社必須"]]
-      : [["yes", "出社した"], ["no", "出社しなかった"], ["pto", "終日PTO"]];
-    const isMan = !!manualOf(OV[sel]);
-    body = `<div class="seg">` + opts.map(([v, l]) =>
-      `<button data-v="${v}" class="${s.choice === v ? "on" + (isMan ? "" : " auto") : ""}">${l}</button>`).join("") + "</div>" +
-      (s.when !== "future" && !s.pto ? `<div class="q">出社必須</div><div class="seg" data-f="must">` +
-        [["true", "必須"], ["false", "必須ではない"]].map(([v, l]) => `<button data-v="${v}" class="${String(s.must) === v ? "on" + (typeof OV[sel]?.mustSet === "boolean" ? "" : " auto") : ""}">${l}</button>`).join("") + "</div>" : "") +
-      `<div class="pnote">枠だけの選択は記録とカレンダーからの自動判定、塗りつぶしは手で選んだものです。手で選んだ日は同期で上書きされません。終日PTOの日はノルマ計算の営業日数から引かれます。${s.manual ? ' <button class="lnk" id="resetDay">この日を自動に戻す</button>' : ""}</div>`;
+    const seg = (f, cur, man, opts) => `<div class="seg" data-f="${f}">` + opts.map(([v, l]) =>
+      `<button data-v="${v}" class="${cur === v ? "on" + (man ? "" : " auto") : ""}">${l}</button>`).join("") + "</div>";
+    body = `<div class="q">予定</div>` + seg("plan", s.plan, s.manPlan, [["undecided", "未定"], ["pto", "終日PTO"], ["must", "出社必須"]]) +
+      (s.when !== "future" ? `<div class="q">出社</div>` + seg("att", s.att, s.manAtt, [["yes", "出社した"], ["no", "出社しなかった"]]) : "") +
+      `<div class="pnote">枠だけの選択は記録とカレンダーからの自動判定、塗りつぶしは手で選んだものです。手で選んだ日は同期で上書きされません。終日PTOの日はノルマ計算の営業日数から引かれ、出社しても数えません。${s.manual ? ' <button class="lnk" id="resetDay">この日を自動に戻す</button>' : ""}</div>`;
   }
   p.innerHTML = head + cal + body;
   p.hidden = false;
@@ -376,8 +372,8 @@ function renderUpcoming() {
   for (const k of [...keys].filter(k => k >= t).sort()) {
     const s = state(k);
     if (!s.biz || !(s.must || s.pto)) continue;
-    const chip = s.pto ? `<span class="k pto">休 ${esc(s.calPto && s.manual !== "pto" ? s.calPto : "終日PTO")}</span>`
-      : `<span class="k must">必 ${esc(s.calMust && s.manual !== "must" ? s.calMust : "出社必須")}</span>`;
+    const chip = s.pto ? `<span class="k pto">休 ${esc(s.calPto && !s.manPlan ? s.calPto : "終日PTO")}</span>`
+      : `<span class="k must">必 ${esc(s.calMust && !s.manPlan ? s.calMust : "出社必須")}</span>`;
     const [y, m, d] = k.split("-").map(Number);
     rows.push(`<div class="li" data-k="${k}"><span>${y}年${m}月${d}日（${WD[s.wd]}）</span><span>${chip}</span></div>`);
     if (rows.length >= 12) break;
@@ -387,11 +383,12 @@ function renderUpcoming() {
 
 /* ---- edits ---- */
 function setChoice(k, v, field) {
-  const o = {...(OV[k] || {})};
-  if (!o.status && manualOf(o)) o.status = manualOf(o);
-  delete o.attend; delete o.pto; delete o.must; delete o.cant;   // older per-field edits
-  if (field === "must") o.mustSet = v === "true"; else o.status = v;
-  o.t = Date.now(); OV[k] = o;
+  const m = manualOf(OV[k]);
+  m[field] = v;
+  const o = {t: Date.now()};
+  if (m.plan) o.plan = m.plan;
+  if (m.att) o.att = m.att;
+  OV[k] = o;
   if (!DEMO) store(LS.ov, OV); render(); Sync.soon();
 }
 document.addEventListener("click", e => {
