@@ -113,7 +113,7 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
 <body>
 <main>
   <div class="top"><h1>出社カウンター</h1><div class="r"><span id="syncDot"></span><button class="circ" id="menuBtn" aria-label="設定">⋯</button></div></div>
-  <div id="tokBanner" class="banner" hidden>記録を読むには GitHub のトークンが必要です。右上の ⋯ から設定してください。</div>
+  <div id="tokBanner" class="banner" hidden><span id="tokMsg"></span> <button class="lnk" id="openSet">設定を開く</button></div>
   <div class="sub" id="sub"></div>
   <div class="head"><div class="big" id="big"></div><button class="pill" id="syncBtn">同期する</button></div>
   <div class="tiles">
@@ -161,6 +161,7 @@ dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px 
 "use strict";
 const REPO = "zpt6tcsvmg-jpg/notebox", DATA_PATH = "office/data.json", OV_PATH = "office/overrides.json";
 const SYNC_SHORTCUT = "出社カレンダー同期";
+const BUILD = "202612272130";
 const LS = {tok: "cmaTracker.token", data: "office.data.v1", ov: "office.overrides.v1"};
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -292,7 +293,16 @@ function render() {
   $("#pace2").textContent = st.ptoT ? `仮のPTO（${st.ptoT}日）がすべて確定すると、ノルマは${st.quotaT}日になります。` : "";
   const f = s => { if (!s) return "—"; const d = new Date(s); return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   $("#lastSync").textContent = D ? `カレンダー同期 ${f(D.calendarSynced)} ・ 最後の出社記録 ${D.lastArrival ? f(D.lastArrival) : (D.office?.length ? D.office.at(-1).slice(5).replace("-", "/") : "—")}` : "";
-  $("#tokBanner").hidden = !!token() || DEMO;
+  const noData = !D && !DEMO;
+  $("#tokBanner").hidden = !noData;
+  $("#tokMsg").textContent = !token() ? "出社記録はまだ読み込まれていません（この端末にトークンがありません）。右上の ⋯ で GitHub のトークンを保存すると表示されます。"
+    : "出社記録を読み込めませんでした。右上の ⋯ で「今すぐ読み込む」を押すと理由が出ます。";
+  if (noData) {
+    $("#big").innerHTML = `出社 – <small>/ ノルマ${st.quota}日</small>`;
+    for (const id of ["#tNeed", "#tLeft", "#tMust"]) $(id).innerHTML = "–";
+    $("#pace").textContent = "記録を読み込むまで、出社日数は表示されません。"; $("#pace").className = "";
+    $("#pace2").textContent = ""; $("#lastSync").textContent = "";
+  }
   $("#mTitle").textContent = `${y}年${m}月`;
 
   const cal = $("#cal"); cal.textContent = "";
@@ -427,12 +437,26 @@ $("#syncBtn").onclick = () => {
   location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(SYNC_SHORTCUT)}`;
 };
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); if (Date.now() < Sync.pollUntil) Sync.tick(); else Sync.now(); } });
+$("#openSet").onclick = () => $("#menuBtn").click();
 $("#menuBtn").onclick = () => { $("#tok").value = token() || ""; $("#msg").textContent = ""; $("#dlg").showModal(); };
 $("#closeDlg").onclick = () => $("#dlg").close();
 $("#saveTok").onclick = () => { const v = $("#tok").value.trim(); if (!v) return; localStorage.setItem(LS.tok, v); Sync.now(true); };
 $("#reload").onclick = () => Sync.now(true);
 $("#clearTok").onclick = () => { localStorage.removeItem(LS.tok); localStorage.removeItem(LS.data); D = null; $("#tok").value = ""; $("#msg").textContent = "消しました。"; render(); };
 
+async function checkUpdate() {  // GitHub Pages caches pages for up to 10 minutes; load a newer copy if there is one
+  try {
+    const r = await fetch(`${location.pathname}?check=${Date.now()}`, {cache: "no-store"});
+    const m = (await r.text()).match(/const BUILD = "([^"]+)"/);
+    if (m && m[1] !== BUILD && !sessionStorage.getItem("office.reloaded." + m[1])) {
+      sessionStorage.setItem("office.reloaded." + m[1], "1");
+      const q = new URLSearchParams(location.search); q.set("v", m[1]);
+      location.replace(`${location.pathname}?${q}`);
+    }
+  } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
+checkUpdate();
 render();
 if (token()) { if (Date.now() < Sync.pollUntil) Sync.tick(); else Sync.now(); }
 </script>
